@@ -41,3 +41,15 @@ So the point is not “ugly vs. pretty”. Without a skill the dashboards are fi
 ## After: with the skill
 
 Coming soon. The “after” runs with the example skill [`dashboard-style-prompt-practice`](../example-skill/) will be added here.
+
+## After: the same test with the skill (December 18, 2026)
+
+| Run | File | Screenshots |
+|---|---|---|
+| Opus 5.5, skill switched on | [after-opus-5-5.html](after/after-opus-5-5.html) | [light](after/screenshots/after-opus-5-5-light.png) · [dark](after/screenshots/after-opus-5-5-dark.png) · [phone](after/screenshots/after-opus-5-5-phone.png) |
+
+New chat, no project, Opus 5.5, the same German prompt and CSV (pasted as text this time, which is why the source line says `attachment.txt`). The only difference: the Prompt & Practice dashboard skill was switched on.
+
+- Claude asked no questions. Its first line said it would stick to the dashboard style.
+- The result has the wordmark, the skill's colors and fonts, the sample-data banner, data date and source, and light, dark and phone layouts.
+- Claude said it checked all three views and ran the skill's checklist with no findings.
