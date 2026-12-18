@@ -83,7 +83,7 @@ Copy this block into `<style>` unchanged. Every color on the page comes from a t
 ## 5. Page layout
 
 Top to bottom, so every page reads the same way:
-1. Brand: wordmark “Prompt & Practice” in Inter 800, the “&” in `--c-brand`.
+1. Brand: wordmark “Prompt & Practice” in Inter 800, always, whatever the heading font, because the logo never changes, the “&” in `--c-brand`.
 2. Header: title, below it a 40 × 2px rule in `--c-brand`; one sentence under the title; data date and source on the right.
 3. Sample data banner (see 6).
 4. Filter row: every filter applies to the whole page (see `components/forms.md`).
@@ -93,7 +93,7 @@ Top to bottom, so every page reads the same way:
 8. Footer: source, data date, definition of every KPI that is not self-explanatory.
 
 ```html
-<div class="wordmark">Prompt <span class="amp">&amp;</span> Practice</div>
+<div class="wordmark" style="font: 800 20px/1 'Inter', Arial, sans-serif; letter-spacing: -0.02em; color: var(--c-text)">Prompt <span style="color: var(--c-brand)">&amp;</span> Practice</div>
 ```
 
 ## 6. Required texts

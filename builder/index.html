@@ -53,7 +53,7 @@ textarea{width:100%;min-height:80px;font:12px ui-monospace,monospace;border:1px 
 .pv .hd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:calc(var(--u)*2) calc(var(--u)*6);margin-bottom:calc(var(--u)*4)}
 .pv .brand{display:flex;align-items:center;gap:calc(var(--u)*2);margin-bottom:calc(var(--u)*4);font:var(--w-head) 16px var(--f-head);color:var(--c-t1)}
 .pv .brand img{height:32px;width:auto;display:block}
-.pv .brand .wm{font:800 20px/1 var(--f-head);letter-spacing:-.02em}
+.pv .brand .wm{font:800 20px/1 "Inter",Arial,sans-serif;letter-spacing:-.02em}
 .pv .brand .mk{width:32px;height:32px;border-radius:var(--r);background:var(--c-p);color:var(--c-onp);display:grid;place-items:center;font-size:13px}
 .pv h2{font:var(--w-head) var(--s-title)/1.1 var(--f-head);margin:0;letter-spacing:var(--t-head)}
 .pv h2.acc::after{content:"";display:block;width:40px;height:2px;background:var(--c-acc2);margin-top:calc(var(--u)*3)}
@@ -231,7 +231,7 @@ const showTip=(e,h)=>{tip.innerHTML=h;tip.style.display='block';tip.style.left=M
 const hideTip=()=>tip.style.display='none';
 
 // ---------- Apply ----------
-function loadFonts(){const fam=[...new Set([S.fHead,S.fNum,S.fText])].map(f=>FONTS[f]?.[1]).filter(Boolean);$('gf').href=fam.length?'https://fonts.googleapis.com/css2?'+fam.map(f=>'family='+f).join('&')+'&display=swap':''}
+function loadFonts(){const fam=[...new Set(['Inter',S.fHead,S.fNum,S.fText])].map(f=>FONTS[f]?.[1]).filter(Boolean);$('gf').href=fam.length?'https://fonts.googleapis.com/css2?'+fam.map(f=>'family='+f).join('&')+'&display=swap':''}
 function vars(c){return {'--c-p':c.p,'--c-page':c.page,'--c-card':c.card,'--c-t1':c.t1,'--c-t2':c.t2,'--c-kpi':c.kpi,'--c-line':c.line,'--c-grey':c.grey,'--c-py':c.py,'--c-gridl':c.gridl,'--c-good':c.good,'--c-bad':c.bad,'--c-warn':c.warn,'--c-warnbg':c.warnbg,'--c-onp':c.onp,'--c-acc2':c.acc2||c.p}}
 function common(){return {'--f-head':FONTS[S.fHead][0],'--f-num':FONTS[S.fNum][0],'--f-text':FONTS[S.fText][0],'--w-head':S.wHead,'--w-num':S.wNum,'--t-head':S.tHead+'em','--s-title':S.sTitle+'px','--s-kpi':S.sKpi+'px','--s-text':S.sText+'px','--s-label':S.sLabel+'px','--lh':S.lh,'--caps':S.caps?'uppercase':'none','--track':S.track+'em','--u':S.u+'px','--r':S.r+'px','--rb':S.rb+'px','--bw':S.bw+'px','--shadow':S.shadow?'0 1px 3px rgb(0 0 0/.08),0 4px 12px rgb(0 0 0/.05)':'none','--kline':S.kline+'px','--maxw':S.maxw+'px','--card-bg':S.cardTint?'var(--c-card)':'var(--c-page)'}}
 function apply(){
@@ -387,8 +387,8 @@ function tokCss(){
  return `:root {\n  color-scheme: light;\n${fonts}\n  --w-head: ${S.wHead}; --w-num: ${S.wNum};\n  --s-title: ${S.sTitle}px; --s-kpi: ${S.sKpi}px; --s-text: ${S.sText}px; --s-label: ${S.sLabel}px; --lh: ${S.lh};\n  --u: ${S.u}px; --r: ${S.r}px; --r-bar: ${S.rb}px; --bw: ${S.bw}px;\n${col(L)}\n}\n@media (prefers-color-scheme: dark) {\n  :root:not([data-theme=light]) {\n    color-scheme: dark;\n${col(K).replace(/^/gm,'  ')}\n  }\n}\n:root[data-theme=dark] {\n  color-scheme: dark;\n${col(K)}\n}`;
 }
 function hexes(){return [...new Set([...Object.values(S.light),...Object.values(S.dark)].filter(v=>/^#[0-9a-f]{6}$/i.test(v)).map(v=>v.toLowerCase()))]}
-function gfLink(){const fam=[...new Set([S.fHead,S.fNum,S.fText])].map(f=>FONTS[f]?.[1]).filter(Boolean);return fam.length?'https://fonts.googleapis.com/css2?'+fam.map(f=>'family='+f).join('&')+'&display=swap':''}
-function brandHtml(){return S.logo?`<img class="logo" src="assets/${logoName()}" alt="${esc(S.brand)}" height="32">`:`<div class="wordmark">${esc(S.brand).replace(/&amp;/g,'<span class="amp">&amp;</span>')}</div>`}
+function gfLink(){const fam=[...new Set([...(S.logo?[]:['Inter']),S.fHead,S.fNum,S.fText])].map(f=>FONTS[f]?.[1]).filter(Boolean);return fam.length?'https://fonts.googleapis.com/css2?'+fam.map(f=>'family='+f).join('&')+'&display=swap':''}
+function brandHtml(){return S.logo?`<img class="logo" src="assets/${logoName()}" alt="${esc(S.brand)}" height="32">`:`<div class="wordmark" style="font: 800 20px/1 'Inter', Arial, sans-serif; letter-spacing: -0.02em; color: var(--c-text)">${esc(S.brand).replace(/&amp;/g,'<span style="color: var(--c-brand)">&amp;</span>')}</div>`}
 function logoName(){if(!S.logo)return '';return 'logo.'+(S.logo.startsWith('data:image/svg')?'svg':S.logo.startsWith('data:image/jpeg')?'jpg':S.logo.startsWith('data:image/webp')?'webp':'png')}
 const VAL={all:'on every data point; on phones with more than 12 points every second one, always the last',last:'only on the last point of each series, all others in the tooltip',none:'no values on the points, all values in the tooltip'};
 const HL={hover:'bars grey (`--c-bar`), on hover `--c-bar-hl`',max:'bars grey, the largest value permanently in `--c-bar-hl`',all:'all bars in `--c-bar-hl`'};
@@ -446,7 +446,7 @@ ${FN}
 ## 5. Page layout
 
 Top to bottom, so every page reads the same way:
-1. Brand: ${S.logo?`logo from \`assets/${logoName()}\`, 32px high`:`wordmark “${S.brand}” in ${S.fHead} 800${S.light.acc2?', the “&” in `--c-brand`':''}`}.
+1. Brand: ${S.logo?`logo from \`assets/${logoName()}\`, 32px high`:`wordmark “${S.brand}” in Inter 800, always, whatever the heading font, because the logo never changes${S.light.acc2?', the “&” in `--c-brand`':''}`}.
 2. Header: title${S.accLine?', below it a 40 × 2px rule in `--c-brand`':''}; one sentence under the title; data date and source on the right.
 ${S.banner?'3. Sample data banner (see 6).\n':''}${S.filter?'4. Filter row: every filter applies to the whole page (see `components/forms.md`).\n':''}5. KPI tiles, 2 to 4.
 6. Charts in cards, at most two side by side.
