@@ -55,24 +55,36 @@ textarea{width:100%;min-height:80px;font:12px ui-monospace,monospace;border:1px 
 .pv .brand img{height:32px;width:auto;display:block}
 .pv .brand .wm{font:800 20px/1 "Inter",Arial,sans-serif;letter-spacing:-.02em}
 .pv .brand .mk{width:32px;height:32px;border-radius:var(--r);background:var(--c-p);color:var(--c-onp);display:grid;place-items:center;font-size:13px}
-.pv h2{font:var(--w-head) var(--s-title)/1.1 var(--f-head);margin:0;letter-spacing:var(--t-head)}
+.pv h2{font:var(--tr-title-w) var(--tr-title-s)/1.1 var(--tr-title-f);color:var(--tr-title-c);margin:0;letter-spacing:var(--t-head)}
 .pv h2.acc::after{content:"";display:block;width:40px;height:2px;background:var(--c-acc2);margin-top:calc(var(--u)*3)}
-.pv .sub{color:var(--c-t2);margin:calc(var(--u)*2) 0 0;max-width:70ch}
+.pv .sub{font:var(--tr-body-w) var(--tr-body-s)/var(--lh) var(--tr-body-f);color:var(--tr-body-c);margin:calc(var(--u)*2) 0 0;max-width:70ch}
 .pv .meta{color:var(--c-t2);font-size:var(--s-label);text-align:right}
-.pv .lbl,.pv .card h3,.pv th,.pv .kpi .l{font-family:var(--f-text);font-size:var(--s-label);font-weight:600;color:var(--c-t2);text-transform:var(--caps);letter-spacing:var(--track);margin:0}
+.pv .lbl,.pv .card h3,.pv th,.pv .kpi .l{font-family:var(--tr-label-f);font-size:var(--tr-label-s);font-weight:var(--tr-label-w);color:var(--tr-label-c);text-transform:var(--caps);letter-spacing:var(--track);margin:0}
 .pv .card h3{margin-bottom:calc(var(--u)*1)}
 .pv .ban{border:1px solid var(--c-warn);background:var(--c-warnbg);color:var(--c-t1);border-radius:var(--r);padding:calc(var(--u)*2) calc(var(--u)*3);margin-bottom:calc(var(--u)*4);font-size:var(--s-label)}
 .pv .ban b{color:var(--c-warn);margin-right:8px;text-transform:var(--caps);letter-spacing:var(--track)}
 .pv .flt{display:flex;flex-wrap:wrap;gap:calc(var(--u)*3);align-items:center;margin-bottom:calc(var(--u)*4)}
 .pv .flt select{font:inherit;color:var(--c-t1);background:var(--c-card);border:var(--bw) solid var(--c-line);border-radius:var(--r);padding:calc(var(--u)*2) calc(var(--u)*3);min-height:44px;font-size:16px}
 .pv .grid{display:grid;gap:calc(var(--u)*4);margin-bottom:calc(var(--u)*4)}
-.pv .k4{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.pv .k4{grid-template-columns:var(--kgrid)}
+@container (max-width:700px){.pv .k4{grid-template-columns:repeat(2,minmax(0,1fr))}.pv .kpi.hero{grid-column:1/-1}}
 .pv .c2{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
 @container (max-width:700px){.pv .c2{grid-template-columns:minmax(0,1fr)}}
 .wrap{container-type:inline-size}
 .pv .card{background:var(--card-bg);border:var(--bw) solid var(--c-line);border-radius:var(--r);padding:calc(var(--u)*4);box-shadow:var(--shadow)}
-.pv .kpi .v{font:var(--w-num) var(--s-kpi)/1.15 var(--f-num);font-variant-numeric:tabular-nums;margin:calc(var(--u)*1) 0;color:var(--c-kpi)}
-.pv .kpi.first{border-left:var(--kline) solid var(--c-p)}
+.pv .kpi .v{font:var(--tr-kpi-w) var(--tr-kpi-s)/1.15 var(--tr-kpi-f);font-variant-numeric:tabular-nums;margin:calc(var(--u)*1) 0;color:var(--tr-kpi-c)}
+.pv .kpi.edge-left{border-left:var(--kline) solid var(--c-p)}.pv .kpi.edge-top{border-top:var(--kline) solid var(--c-p)}
+.pv .kpi.fr-fill{border-color:transparent;background:var(--c-card)}.pv .kpi.fr-shadow{border-color:transparent;box-shadow:0 1px 3px rgb(0 0 0/.08),0 4px 12px rgb(0 0 0/.06)}.pv .kpi.fr-none{border-color:transparent;background:none;box-shadow:none;padding-inline:0}
+.pv .kpi.al-center{text-align:center}.pv .kpi.al-center .spk{margin-inline:auto}.pv .kpi.al-center .per{text-align:center}
+.pv .kpi.hero .v{font-size:calc(var(--tr-kpi-s)*1.5)}
+.pv .kpi .u{font-size:.6em;font-weight:inherit;margin:0 .08em}
+.pv .kpi .per1{font-size:var(--s-label);color:var(--c-t2);margin-top:2px}
+.pv .kpi .info{display:inline-grid;place-items:center;width:15px;height:15px;border:1px solid currentColor;border-radius:50%;font:600 10px/1 var(--f-text);text-transform:none;letter-spacing:0;cursor:help;vertical-align:1px}
+.pv .kpi .prog{height:6px;background:var(--c-line);border-radius:3px;margin-top:10px;overflow:hidden}.pv .kpi .prog i{display:block;height:100%;background:var(--c-p)}
+.pv .kpi .dl .ref,.pv .kpi>.ref{color:var(--c-t2);font-size:var(--s-label)}
+.pv .kbig{display:flex;justify-content:center;padding:calc(var(--u)*6) 0}.pv .kbig .kpi{zoom:1.35;width:min(100%,340px)}
+.pv .kset{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 16px}.pv .kset label{display:grid;gap:4px}.pv .kset select{font:inherit;font-size:16px;color:var(--c-t1);background:var(--c-card);border:var(--bw) solid var(--c-line);border-radius:var(--r);padding:6px 8px;min-height:44px}
+.pv .chips button[aria-pressed=true]{font-weight:600}
 .pv .dl{color:var(--c-t2);font-size:var(--s-label)}
 .pv .up{color:var(--c-good)}.pv .dn{color:var(--c-bad)}
 .pv .hint{color:var(--c-t2);font-size:var(--s-label);margin:0 0 calc(var(--u)*3)}
@@ -83,14 +95,14 @@ textarea{width:100%;min-height:80px;font:12px ui-monospace,monospace;border:1px 
 .pv .br .f{height:100%;background:var(--c-grey);border-radius:0 var(--rb) var(--rb) 0;transition:background .15s}
 .pv .br.hl .f{background:var(--c-p)}
 .pv.hov .br:hover .f,.pv.hov .br:focus-visible .f{background:var(--c-p)}
-.pv .br .n{position:absolute;top:50%;transform:translateY(-50%);font:var(--w-num) var(--s-label) var(--f-num);font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:6px}
+.pv .br .n{position:absolute;top:50%;transform:translateY(-50%);font:var(--tr-cval-w) var(--tr-cval-s) var(--tr-cval-f);color:var(--tr-cval-c);font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:6px}
 .pv svg{display:block;width:100%;height:260px;overflow:visible}
-.pv svg text{font:400 11px var(--f-num);fill:var(--c-t2)}
+.pv svg text{font:var(--tr-axis-w) var(--tr-axis-s) var(--tr-axis-f);fill:var(--tr-axis-c)}.pv svg text.vl{font:var(--tr-cval-w) var(--tr-cval-s) var(--tr-cval-f);fill:var(--tr-cval-c)}
 .pv svg .gl{stroke:var(--c-gridl)}
 .pv table{width:100%;border-collapse:collapse}
 .pv th,.pv td{padding:calc(var(--u)*2);border-bottom:1px solid var(--c-line);text-align:right}
 .pv th:first-child,.pv td:first-child{text-align:left}
-.pv td{font-family:var(--f-num);font-variant-numeric:tabular-nums}.pv td:first-child{font-family:var(--f-text)}
+.pv td{font:var(--tr-tnum-w) var(--tr-tnum-s) var(--tr-tnum-f);color:var(--tr-tnum-c);font-variant-numeric:tabular-nums}.pv td:first-child{font-family:var(--tr-body-f);color:var(--c-t1)}
 .pv .ft{margin-top:calc(var(--u)*4);color:var(--c-t2);font-size:var(--s-label);display:grid;gap:4px}
 .tip{position:fixed;pointer-events:none;background:#fff;color:#111;border:1px solid #ccc;border-radius:6px;padding:6px 10px;font-size:13px;display:none;z-index:9;box-shadow:0 2px 8px rgb(0 0 0/.15)}
 .pv.an .ln{stroke-dasharray:1;stroke-dashoffset:1;animation:sb-draw var(--am) ease-out forwards}
@@ -116,6 +128,8 @@ textarea{width:100%;min-height:80px;font:12px ui-monospace,monospace;border:1px 
 .promo{font-size:14px;margin:8px 0;padding:10px 12px;border:1px solid var(--ln);border-radius:8px;background:var(--bg)}.promo a{color:var(--ink);font-weight:600}
 .pv .bbtop{display:flex;flex-wrap:wrap;gap:calc(var(--u)*3);align-items:center;margin-bottom:calc(var(--u)*4)}.pv .bbtop .sub{flex:1 1 320px}.pv .bbtop select{font:inherit;font-size:16px;color:var(--c-t1);background:var(--c-card);border:var(--bw) solid var(--c-line);border-radius:var(--r);padding:calc(var(--u)*2) calc(var(--u)*3);min-height:44px}
 .pv .bbgrid.one .kpi{max-width:420px!important}.pv .bbgrid.one .bb{padding:calc(var(--u)*6)}
+.pv[data-hl=title] h2,.pv[data-hl=kpi] .kpi .v,.pv[data-hl=label] .lbl,.pv[data-hl=label] .card h3,.pv[data-hl=label] th,.pv[data-hl=label] .kpi .l,.pv[data-hl=cval] .br .n,.pv[data-hl=tnum] td:not(:first-child),.pv[data-hl=body] .sub{outline:2px dashed #e8795a;outline-offset:2px}
+.pv[data-hl=cval] svg text.vl,.pv[data-hl=axis] svg text:not(.vl){paint-order:stroke;stroke:#e8795a66;stroke-width:5px}
 </style>
 </head>
 <body>
@@ -172,8 +186,9 @@ const save=()=>{try{localStorage.setItem('sb-style-en',JSON.stringify(S))}catch(
 const G=[
  ['Colors',()=>`<div class="seg" role="group" aria-label="Color set"><button type="button" data-cs="light" aria-pressed="${view==='light'}">Edit light</button><button type="button" data-cs="dark" aria-pressed="${view==='dark'}">Edit dark</button></div>`+COL.map(([k,n,w])=>`<label class="row"><span>${n}<br><output>${w}</output></span><input type="color" data-c="${k}" value="${S[view][k]}"></label>`).join('')],
  ['Fonts',()=>sel('fHead','Headings',Object.keys(FONTS))+sel('wHead','Heading weight',[300,400,500,600,700,800,900])+num('tHead','Heading letter spacing (em)',-.05,.1,.01)+sel('fNum','Numbers',Object.keys(FONTS))+sel('wNum','Number weight',[400,500,600,700,800])+sel('fText','Body text and labels',Object.keys(FONTS))+'<p class="why">Numbers always use equal-width (tabular) digits so columns line up.</p>'],
+ ['Text roles',()=>roleCtrls()],
  ['Sizes and labels',()=>rng('sTitle','Title',20,56,1,'px')+rng('sKpi','KPI value',20,48,1,'px')+rng('sText','Text',13,18,1,'px')+rng('sLabel','Label',10,14,1,'px')+rng('lh','Line height',1.2,1.8,.05,'')+chk('caps','Labels in capitals')+num('track','Label letter spacing (em)',0,.15,.01)],
- ['Layout',()=>sel('u','Spacing grid',[4,8],'px')+rng('r','Card corner radius',0,20,1,'px')+rng('rb','Bar corner radius',0,8,1,'px')+rng('bw','Border width',0,2,1,'px')+chk('shadow','Shadow instead of border only')+chk('cardTint','Slightly tinted cards (card color)')+chk('accLine','Short rule under the title')+rng('kline','Accent edge on first KPI',0,4,1,'px')+rng('maxw','Maximum width',960,1440,20,'px')],
+ ['Layout',()=>sel('u','Spacing grid',[4,8],'px')+rng('r','Card corner radius',0,20,1,'px')+rng('rb','Bar corner radius',0,8,1,'px')+rng('bw','Border width',0,2,1,'px')+chk('shadow','Shadow instead of border only')+chk('cardTint','Slightly tinted cards (card color)')+chk('accLine','Short rule under the title')+rng('kline','KPI accent edge width',1,6,1,'px')+rng('maxw','Maximum width',960,1440,20,'px')],
  ['Charts',()=>sel('hl','Bar highlight',[['hover','Grey, accent on hover'],['max','Largest value in accent'],['all','All bars in accent']])+sel('values','Values on data points',[['all','On every point'],['last','Last point only'],['none','None, tooltip only']])+rng('lineW','Line width',1,4,.5,'px')+chk('points','Dots on the line')+chk('grid','Grid lines')+chk('pyDash','Previous year dashed')+chk('symbols','Good and bad with ▲▼')+'<p class="why">Tooltips are always on, and so is a legend from two series up.</p>'],
  ['Numbers and dates',()=>sel('loc','Number format',[['en-US','1,234.5 (en-US)'],['en-GB','1,234.5 (en-GB)'],['de-DE','1.234,5 (de-DE)']])+sel('cur','Currency',['€','$','£'])+sel('unit','Large amounts in',[['K','Thousands'],['M','Millions']])+sel('dec','Decimals for percentages',[0,1,2])+sel('date','Date format',['MMM D, YYYY','D MMM YYYY','MM/DD/YYYY','DD.MM.YYYY','YYYY-MM-DD'])],
  ['Animation',()=>chk('anim','Build charts on load')+rng('animMs','Duration',300,1500,100,' ms')+'<div class="bar2"><button class="btn gh" type="button" id="replay">Play animation</button></div><p class="why">Lines draw from left to right, bars grow from the axis. Only once on load, never when filtering. Anyone who has “Reduce motion” turned on in their system sees no animation.</p>'],
@@ -183,15 +198,31 @@ function sel(k,n,opts,suf=''){return `<label class="row"><span>${n}</span><selec
 function rng(k,n,a,b,s,u){return `<label class="row"><span>${n} <output id="o-${k}">${S[k]}${u}</output></span><input type="range" data-k="${k}" data-u="${u}" min="${a}" max="${b}" step="${s}" value="${S[k]}"></label>`}
 function num(k,n,a,b,s){return `<label class="row"><span>${n}</span><input type="number" data-k="${k}" min="${a}" max="${b}" step="${s}" value="${S[k]}"></label>`}
 function chk(k,n){return `<label class="row"><span>${n}</span><input type="checkbox" data-k="${k}"${S[k]?' checked':''}></label>`}
+const ROLES=[['title','Dashboard title','“Revenue 2026”',()=>[S.fHead,S.sTitle,S.wHead,'t1']],['kpi','KPI value','the big number in a tile',()=>[S.fNum,S.sKpi,S.wNum,'kpi']],['label','Labels','KPI labels, card titles, table headers',()=>[S.fText,S.sLabel,600,'t2']],['cval','Values on charts','numbers at bars and data points',()=>[S.fNum,S.sLabel,S.wNum,'t1']],['axis','Axis labels','months and scale on the axes',()=>[S.fNum,11,400,'t2']],['tnum','Table numbers','numbers in table cells',()=>[S.fNum,S.sText,400,'t1']],['body','Body text','the sentence under the title, hints',()=>[S.fText,S.sText,400,'t2']]];
+const RCOL=[['t1','Text'],['t2','Muted text'],['kpi','KPI value color'],['p','Accent'],['acc2','Brand accent']];
+let role='kpi';
+const KPARTS=[['period','Period label','“Jan–Nov 2026” under the label'],['py','vs. previous year','change against the same months last year'],['plan','vs. plan','change against the plan'],['periods','Several periods','month, 3 months and year to date side by side'],['spark','Sparkline','small trend of the last months'],['progress','Progress to target','bar showing how much of the plan is reached'],['info','Info icon','ⓘ next to the label with the definition']];
+const KSET=[['cmpAs','Comparison as',[['pct','Percent'],['abs','Absolute'],['both','Percent and absolute']]],['fmt','Value',[['short','Abbreviated (€4.88M)'],['full','Exact (€4,881,996)']]],['unitSmall','Unit',[['0','Same size as the number'],['1','Smaller than the number']]],['frame','Frame',[['border','Border'],['fill','Filled surface'],['shadow','Shadow'],['none','No frame']]],['edge','Accent edge',[['none','None'],['left','Left on the first tile'],['top','Top on the first tile']]],['align','Alignment',[['left','Left'],['center','Centered']]],['cols','Tiles per row',[['auto','Automatic'],['2','2'],['3','3'],['4','4']]],['hero','First tile',[['0','Same size'],['1','Twice as wide, larger value']]]];
+function K(){if(!S.kpi){const v=(S.cmp||{}).kpi||'delta';S.kpi={parts:v==='plain'?[]:v==='spark'?['py','spark']:v==='periods'?['periods']:['py'],cmpAs:'pct',fmt:'short',unitSmall:'0',frame:'border',edge:S.kline?'left':'none',align:'left',cols:'auto',hero:'0'}}return S.kpi}
+function tr(k){const d=ROLES.find(r=>r[0]===k)[4-1](),o=(S.tr||{})[k]||{};return {f:o.f||d[0],s:+o.s||d[1],w:+o.w||d[2],c:o.c||d[3],d}}
+function roleCtrls(){const r=ROLES.find(x=>x[0]===role),v=tr(role),o=(S.tr||{})[role]||{},d=v.d;
+ return `<p class="why" style="margin:0 0 8px">Pick a text role. It is outlined in the preview while this group is open. “Default” follows the Fonts and Sizes groups.</p><label class="row"><span>Role</span><select id="trole">${ROLES.map(([k,n])=>`<option value="${k}"${k===role?' selected':''}>${n}</option>`).join('')}</select></label><p class="why">${r[2]}</p>`+
+ `<label class="row"><span>Font</span><select data-tr="f"><option value="">Default (${d[0]})</option>${Object.keys(FONTS).map(f=>`<option${o.f===f?' selected':''}>${f}</option>`).join('')}</select></label>`+
+ `<label class="row"><span>Size <output id="o-trs">${v.s}px</output></span><input type="range" data-tr="s" min="9" max="64" step="1" value="${v.s}"></label>`+
+ `<label class="row"><span>Weight</span><select data-tr="w"><option value="">Default (${d[2]})</option>${[300,400,500,600,700,800,900].map(w=>`<option${+o.w===w?' selected':''}>${w}</option>`).join('')}</select></label>`+
+ `<label class="row"><span>Color</span><select data-tr="c">${RCOL.map(([t,n])=>`<option value="${t}"${v.c===t?' selected':''}>${n}${t===d[3]?' (default)':''}</option>`).join('')}</select></label>`+
+ `<div class="bar2"><button class="btn gh" type="button" id="trreset">Reset this role</button></div>`}
 const open=new Set(['Colors']);
 function ctrls(){
  $('ctrls').innerHTML=G.map(([t,f])=>`<details class="g"${open.has(t)?' open':''} data-t="${t}"><summary>${t}</summary>${f()}</details>`).join('');
  $('presets').innerHTML=Object.entries(PRE).map(([k,p])=>`<button class="ps" type="button" data-p="${k}" aria-pressed="${cur===k}"><b>${p.name}</b><span><i style="background:${p.light.p}"></i><i style="background:${p.light.page}"></i><i style="background:${p.dark.page}"></i><i style="background:${p.dark.p}"></i></span></button>`).join('');
 }
-$('side').addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.t)d.open?open.add(d.dataset.t):open.delete(d.dataset.t)},true);
+$('side').addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.t){d.open?open.add(d.dataset.t):open.delete(d.dataset.t);if(d.dataset.t==='Text roles')apply()}},true);
 $('side').addEventListener('input',e=>{
  const x=e.target;
- if(x.dataset.c){S[view][x.dataset.c]=x.value;cur='';}
+ if(x.dataset.tr){S.tr=S.tr||{};S.tr[role]={...(S.tr[role]||{}),[x.dataset.tr]:x.value};if(x.dataset.tr==='s')$('o-trs').textContent=x.value+'px';cur='';}
+ else if(x.id==='trole'){role=x.value;ctrls();apply();return}
+ else if(x.dataset.c){S[view][x.dataset.c]=x.value;cur='';}
  else if(x.dataset.k){const k=x.dataset.k;S[k]=x.type==='checkbox'?x.checked:(x.type==='range'||x.type==='number'||typeof D[k]==='number')?+x.value:x.value;if(x.type==='range')$('o-'+k).textContent=x.value+x.dataset.u;cur='';}
  else return;
  document.querySelectorAll('.ps').forEach(b=>b.setAttribute('aria-pressed','false'));
@@ -208,6 +239,7 @@ $('side').addEventListener('click',e=>{
  if(e.target.id==='replay'){animNow=true;apply()}
  if(cs){view=cs.dataset.cs;ctrls();apply()}
  if(e.target.id==='nologo'){S.logo='';ctrls();apply()}
+ if(e.target.id==='trreset'){if(S.tr)delete S.tr[role];ctrls();apply()}
 });
 const segs=(a,b,on)=>{$(a).setAttribute('aria-pressed',on);$(b).setAttribute('aria-pressed',!on)};
 $('vl').onclick=()=>{view='light';ctrls();apply()};$('vd').onclick=()=>{view='dark';ctrls();apply()};
@@ -232,9 +264,11 @@ const showTip=(e,h)=>{tip.innerHTML=h;tip.style.display='block';tip.style.left=M
 const hideTip=()=>tip.style.display='none';
 
 // ---------- Apply ----------
-function loadFonts(){const fam=[...new Set(['Inter',S.fHead,S.fNum,S.fText])].map(f=>FONTS[f]?.[1]).filter(Boolean);$('gf').href=fam.length?'https://fonts.googleapis.com/css2?'+fam.map(f=>'family='+f).join('&')+'&display=swap':''}
+function usedFonts(){return [S.fHead,S.fNum,S.fText,...ROLES.map(r=>tr(r[0]).f)]}
+function loadFonts(){const fam=[...new Set(['Inter',...usedFonts()])].map(f=>FONTS[f]?.[1]).filter(Boolean);$('gf').href=fam.length?'https://fonts.googleapis.com/css2?'+fam.map(f=>'family='+f).join('&')+'&display=swap':''}
 function vars(c){return {'--c-p':c.p,'--c-page':c.page,'--c-card':c.card,'--c-t1':c.t1,'--c-t2':c.t2,'--c-kpi':c.kpi,'--c-line':c.line,'--c-grey':c.grey,'--c-py':c.py,'--c-gridl':c.gridl,'--c-good':c.good,'--c-bad':c.bad,'--c-warn':c.warn,'--c-warnbg':c.warnbg,'--c-onp':c.onp,'--c-acc2':c.acc2||c.p}}
-function common(){return {'--f-head':FONTS[S.fHead][0],'--f-num':FONTS[S.fNum][0],'--f-text':FONTS[S.fText][0],'--w-head':S.wHead,'--w-num':S.wNum,'--t-head':S.tHead+'em','--s-title':S.sTitle+'px','--s-kpi':S.sKpi+'px','--s-text':S.sText+'px','--s-label':S.sLabel+'px','--lh':S.lh,'--caps':S.caps?'uppercase':'none','--track':S.track+'em','--u':S.u+'px','--r':S.r+'px','--rb':S.rb+'px','--bw':S.bw+'px','--shadow':S.shadow?'0 1px 3px rgb(0 0 0/.08),0 4px 12px rgb(0 0 0/.05)':'none','--kline':S.kline+'px','--maxw':S.maxw+'px','--card-bg':S.cardTint?'var(--c-card)':'var(--c-page)'}}
+function roleVars(){const o={};for(const [k] of ROLES){const v=tr(k);o['--tr-'+k+'-f']=FONTS[v.f][0];o['--tr-'+k+'-s']=v.s+'px';o['--tr-'+k+'-w']=v.w;o['--tr-'+k+'-c']=v.c==='acc2'?'var(--c-acc2)':'var(--c-'+v.c+')'}return o}
+function common(){return {...roleVars(),'--f-head':FONTS[S.fHead][0],'--f-num':FONTS[S.fNum][0],'--f-text':FONTS[S.fText][0],'--w-head':S.wHead,'--w-num':S.wNum,'--t-head':S.tHead+'em','--s-title':S.sTitle+'px','--s-kpi':S.sKpi+'px','--s-text':S.sText+'px','--s-label':S.sLabel+'px','--lh':S.lh,'--caps':S.caps?'uppercase':'none','--track':S.track+'em','--u':S.u+'px','--r':S.r+'px','--rb':S.rb+'px','--bw':S.bw+'px','--shadow':S.shadow?'0 1px 3px rgb(0 0 0/.08),0 4px 12px rgb(0 0 0/.05)':'none','--kline':(S.kline||3)+'px','--kgrid':K().hero==='1'?`minmax(0,2fr) repeat(${(K().cols==='auto'?4:+K().cols)-1},minmax(0,1fr))`:K().cols==='auto'?'repeat(auto-fit,minmax(min(100%,180px),1fr))':`repeat(${K().cols},minmax(0,1fr))`,'--maxw':S.maxw+'px','--card-bg':S.cardTint?'var(--c-card)':'var(--c-page)'}}
 function apply(){
  segs('vl','vd',view==='light');segs('wd','wm',!mob);
  loadFonts();
@@ -243,6 +277,7 @@ function apply(){
  for(const[k,x]of Object.entries(v))pv.style.setProperty(k,x);
  if(!S.cardTint)pv.style.setProperty('--card-bg',S[view].card);
  pv.classList.toggle('hov',S.hl==='hover');
+ if(open.has('Text roles'))pv.dataset.hl=role;else delete pv.dataset.hl;
  pv.style.setProperty('--am',S.animMs+'ms');
  if(S.anim&&animNow){pv.classList.remove('an');void pv.offsetWidth;pv.classList.add('an');clearTimeout(animT);animT=setTimeout(()=>{$('pv').classList.remove('an');$('pvb').classList.remove('an')},S.animMs+600)}}
  animNow=false;
@@ -261,7 +296,7 @@ function draw(){
  <div class="hd"><div><h2 class="${S.accLine?'acc':''}">Revenue 2026</h2><p class="sub">Revenue January to November 2026 for ${r0?'region '+esc(r0):'all regions'}, compared with plan and previous year. December is not in yet.</p></div><div class="meta">Data as of ${dt()}<br>Source: sales-sample-data.csv</div></div>
  ${S.banner?'<div class="ban"><b>Demo</b>Sample data: all numbers are made up.</div>':''}
  ${S.filter?`<div class="flt"><label class="lbl" for="reg">Region</label><select id="reg"><option value="">All regions</option>${regs.map(x=>`<option${x===r0?' selected':''}>${x}</option>`).join('')}</select></div>`:''}
- <div class="grid k4">${[['Revenue',big(C[0]),ar(d(C[0],P[0]))+' vs. prev. year'],['Plan attainment',nf(C[0]/C[1]*100,+S.dec)+(isDe()?' %':'%'),ar(d(C[0],C[1]))+' vs. plan'],['Units sold',nf(C[2]),ar(d(C[2],P[2]))+' vs. prev. year'],['Avg. revenue per unit',cash(C[0]/C[2]),ar(d(C[0]/C[2],P[0]/P[2]))+' vs. prev. year']].map(([l,x,y],i)=>`<div class="card kpi${i===0&&S.kline?' first':''}"><div class="l">${l}</div><div class="v">${x}</div><div class="dl">${y}</div></div>`).join('')}</div>
+ ${kpiRow(rs)}
  <div class="grid c2">
   <div class="card"><h3>Revenue by region</h3><p class="hint">Jan to Nov 2026, in ${unitLabel()}</p><div class="bars">${rt.map(([k,v],i)=>`<div class="br${S.hl==='all'||(S.hl==='max'&&i===0)?' hl':''}" tabindex="0" data-k="${k}"><span>${k}</span><div class="t"><div class="f" style="width:${v[0]/mx*76}%"></div>${S.values==='none'?'':`<span class="n" style="left:${v[0]/mx*76}%">${axis(v[0])}</span>`}</div></div>`).join('')}</div></div>
   <div class="card"><h3>Monthly revenue, 2026 vs. 2025</h3><div class="leg"><span><i style="background:var(--c-p)"></i>2026</span><span><i style="background:var(--c-py)"></i>2025</span></div><svg id="ln" role="img" aria-label="Monthly revenue 2026 vs. 2025"></svg></div>
@@ -280,7 +315,7 @@ function line(cy,py,s=$('pv').querySelector('#ln')){
  M.forEach((m,i)=>{if(i%step===0||i===10)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${m}</text>`});
  const pl=a=>a.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
  g+=`<polyline class="ln py" pathLength="1" points="${pl(py)}" fill="none" stroke="var(--c-py)" stroke-width="${Math.max(1.5,S.lineW-.5)}"${S.pyDash?' stroke-dasharray="5 4"':''}/><polyline class="ln" pathLength="1" points="${pl(cy)}" fill="none" stroke="var(--c-p)" stroke-width="${S.lineW}" stroke-linejoin="round"/>`;
- cy.forEach((v,i)=>{if(S.points)g+=`<circle class="pt" cx="${x(i)}" cy="${y(v)}" r="${S.lineW+1.2}" fill="var(--c-p)"/>`;if(S.values==='all'&&(i%step===0||i===10)||S.values==='last'&&i===10)g+=`<text class="vl" x="${x(i)}" y="${y(v)-10}" text-anchor="middle" style="fill:var(--c-t1)">${axis(v)}</text>`});
+ cy.forEach((v,i)=>{if(S.points)g+=`<circle class="pt" cx="${x(i)}" cy="${y(v)}" r="${S.lineW+1.2}" fill="var(--c-p)"/>`;if(S.values==='all'&&(i%step===0||i===10)||S.values==='last'&&i===10)g+=`<text class="vl" x="${x(i)}" y="${y(v)-10}" text-anchor="middle">${axis(v)}</text>`});
  g+=`<line id="cr" y1="${T}" y2="${H-B}" stroke="var(--c-t2)" stroke-dasharray="2 3" visibility="hidden"/><rect id="hit" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/>`;
  s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=g;
  const cr=s.querySelector('#cr'),hit=s.querySelector('#hit');
@@ -292,7 +327,7 @@ lineRO.observe($('wrap'));
 
 // ---------- Components ----------
 let tab='dash',focus='';
-const BV={kpi:[['plain','Plain'],['delta','With comparison'],['spark','With sparkline'],['periods','Several periods']],delta:[['text','Text'],['badge','Badge']],bcy:[['grouped','Side by side'],['marker','Previous year as marker']],tabs:[['underline','Underlined'],['pill','Segments']]};
+const BV={delta:[['text','Text'],['badge','Badge']],bcy:[['grouped','Side by side'],['marker','Previous year as marker']],tabs:[['underline','Underlined'],['pill','Segments']]};
 const BB=[
  ['kpi','KPI tile','components/kpi.md','One important number with context. Two to four at the top of the page.'],
  ['delta','Comparison value','components/delta.md','Change vs. previous year or plan, written the same way everywhere.'],
@@ -304,16 +339,42 @@ const BB=[
  ['forms','Filters and buttons','components/forms.md','Dropdowns, buttons, checkboxes with all states.'],
  ['tabs','Tabs','components/tabs.md','Two to five views on the same page.']
 ];
-function cmp(k){S.cmp=S.cmp||{};return S.cmp[k]||(BV[k]?BV[k][k==='kpi'?1:0][0]:'')}
-function deltaHtml(v,ref){const up=v>=0,cls=up?'up':'dn',sym=S.symbols?(up?'▲ ':'▼ '):'';return cmp('delta')==='badge'?`<span class="badge ${cls}">${sym}${pct(v)}</span> <span class="ref">${ref}</span>`:`<span class="${cls}">${sym}${pct(v)}</span> <span class="ref">${ref}</span>`}
+function cmp(k){S.cmp=S.cmp||{};return S.cmp[k]||(BV[k]?BV[k][0][0]:'')}
 function spark(a){const W=320,H=48,mx=Math.max(...a),mn=Math.min(...a),x=i=>i*W/(a.length-1),y=v=>H-3-(v-mn)/(mx-mn||1)*(H-6);return `<svg class="spk" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline class="ln" pathLength="1" points="${a.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="var(--c-p)" stroke-width="2"/><circle class="pt" cx="${x(a.length-1)}" cy="${y(a[a.length-1])}" r="3" fill="var(--c-p)"/></svg>`}
+function metrics(rs){
+ const c=sum(rs,'2026'),p=sum(rs,'2025'),C=tot(c),P=tot(p);
+ const money=(s,f)=>({fmtS:v=>s(v),fmtF:v=>f(v)});
+ return [
+  {l:'Revenue',val:C[0],prev:P[0],plan:C[1],ser:c.map(m=>m[0]),pser:p.map(m=>m[0]),...money(big,v=>cash(v,0)),def:'Sum of revenue in the selected months, before returns.'},
+  {l:'Plan attainment',val:C[0]/C[1]*100,prev:P[0]/P[1]*100,kind:'pct',ser:c.map(m=>m[0]/m[1]*100),fmtS:v=>nf(v,+S.dec)+(isDe()?' %':'%'),fmtF:v=>nf(v,+S.dec)+(isDe()?' %':'%'),def:'Actual revenue divided by planned revenue.'},
+  {l:'Units sold',val:C[2],prev:P[2],ser:c.map(m=>m[2]),pser:p.map(m=>m[2]),fmtS:v=>nf(v),fmtF:v=>nf(v),def:'Number of items sold.'},
+  {l:'Avg. revenue per unit',val:C[0]/C[2],prev:P[0]/P[2],ser:c.map(m=>m[0]/(m[2]||1)),fmtS:v=>cash(v),fmtF:v=>cash(v),def:'Revenue divided by units sold.'}];
+}
+function dWrap(up,txt,ref){const cls=up?'up':'dn',sym=S.symbols?(up?'▲ ':'▼ '):'';return (cmp('delta')==='badge'?`<span class="badge ${cls}">${sym}${txt}</span>`:`<span class="${cls}">${sym}${txt}</span>`)+(ref?` <span class="ref">${ref}</span>`:'')}
+function dTxt(m,a,b){const k=K();if(m.kind==='pct'){const x=a-b;return [x>=0,(x>=0?'+':'−')+nf(Math.abs(x),+S.dec)+' pp']}const p=(a/b-1)*100,ab=a-b,sa=(ab>=0?'+':'−')+m.fmtS(Math.abs(ab));return [p>=0,k.cmpAs==='abs'?sa:k.cmpAs==='both'?pct(p)+' ('+sa+')':pct(p)]}
+function deltaHtml(v,ref){return dWrap(v>=0,pct(v),ref)}
+function unitWrap(s){return K().unitSmall==='1'?s.replace(/([^\d.,\s−+%]+|%)/g,'<small class="u">$1</small>'):s}
+function kpiTile(m,i){
+ const k=K(),P=k.parts,v=k.fmt==='full'?m.fmtF(m.val):m.fmtS(m.val);
+ let h=`<div class="l">${m.l}${P.includes('info')?` <span class="info" tabindex="0" title="${esc(m.def)}" aria-label="${esc(m.def)}">i</span>`:''}</div>`;
+ if(P.includes('period'))h+=`<div class="per1">Jan–Nov 2026</div>`;
+ h+=`<div class="v">${unitWrap(v)}</div>`;
+ const dl=[];if(P.includes('py')&&m.prev){const [u,t]=dTxt(m,m.val,m.prev);dl.push(dWrap(u,t,'vs. prev. year'))}
+ if(P.includes('plan')&&m.plan){const [u,t]=dTxt(m,m.val,m.plan);dl.push(dWrap(u,t,'vs. plan'))}
+ if(dl.length)h+=`<div class="dl">${dl.join('<br>')}</div>`;
+ if(P.includes('periods')&&m.pser){const s=m.ser,p=m.pser,q=(a,b)=>a.slice(a.length-b).reduce((x,y)=>x+y,0);h+=`<div class="per">${[['Nov',1],['3 months',3],['Jan–Nov',11]].map(([l,n])=>`<div><span class="l">${l}</span>${deltaHtml((q(s,n)/q(p,n)-1)*100,'')}</div>`).join('')}</div>`}
+ if(P.includes('spark'))h+=spark(m.ser);
+ if(P.includes('progress')&&m.plan){const r=m.val/m.plan;h+=`<div class="prog" role="img" aria-label="${nf(r*100,0)}% of plan"><i style="width:${Math.min(r,1)*100}%"></i></div><div class="ref">${nf(r*100,+S.dec)}${isDe()?' %':'%'} of plan</div>`}
+ const cls=['card','kpi','fr-'+k.frame,'al-'+k.align];if(i===0&&k.edge!=='none')cls.push('edge-'+k.edge);if(i===0&&k.hero==='1')cls.push('hero');
+ return `<div class="${cls.join(' ')}">${h}</div>`;
+}
+function kpiRow(rs){return `<div class="grid k4">${metrics(rs).map(kpiTile).join('')}</div>`}
 function kpiHtml(){
- const c=sum(regs,'2026'),p=sum(regs,'2025'),C=tot(c),P=tot(p),v=cmp('kpi'),d=(a,b)=>(a/b-1)*100;
- let body=`<div class="l">Revenue</div><div class="v">${big(C[0])}</div>`;
- if(v==='delta'||v==='spark')body+=`<div class="dl">${deltaHtml(d(C[0],P[0]),'vs. prev. year')}</div>`;
- if(v==='spark')body+=spark(c.map(m=>m[0]));
- if(v==='periods'){const n=c[10][0]/p[10][0]*100-100,q=(c[8][0]+c[9][0]+c[10][0])/(p[8][0]+p[9][0]+p[10][0])*100-100;body+=`<div class="per">${[['Nov',n],['3 months',q],['Jan–Nov',d(C[0],P[0])]].map(([l,x])=>`<div><span class="l">${l}</span>${deltaHtml(x,'')}</div>`).join('')}</div>`}
- return `<div class="card kpi${S.kline?' first':''}" style="max-width:320px">${body}</div>`;
+ const k=K(),m=metrics(regs);
+ const chips=`<div class="bseg chips" role="group" aria-label="What the tile shows">${KPARTS.map(([p,n,w])=>`<button type="button" data-kp="${p}" aria-pressed="${k.parts.includes(p)}" title="${w}">${k.parts.includes(p)?'✓ ':'+ '}${n}</button>`).join('')}</div>`;
+ if(focus!=='kpi')return chips+`<div style="max-width:340px">${kpiTile(m[0],1)}</div>`;
+ const sets=`<div class="kset">${KSET.map(([key,n,o])=>`<label><span class="lbl">${n}</span><select data-kk="${key}">${o.map(([v,t])=>`<option value="${v}"${String(k[key])===v?' selected':''}>${t}</option>`).join('')}</select></label>`).join('')}<label><span class="lbl">Comparison style</span><select data-kk="dstyle">${BV.delta.map(([v,t])=>`<option value="${v}"${cmp('delta')===v?' selected':''}>${t}</option>`).join('')}</select></label></div>`;
+ return `<p class="hint">What the tile shows. Click to add or remove parts; the label and the value are always there.</p>${chips}<div class="kbig">${kpiTile(m[0],1)}</div><h3 style="margin-top:24px">Look</h3>${sets}<h3 style="margin-top:24px">On the dashboard</h3><p class="hint">The same settings in a row of four tiles.</p>${kpiRow(regs)}`;
 }
 function bcySvg(svg){
  const c=sum(regs,'2026').map(m=>m[0]),p=sum(regs,'2025').map(m=>m[0]),W=svg.clientWidth||600,H=240,L=44,R=8,T=20,B=24,mx=Math.ceil(Math.max(...c,...p)/1e5)*1e5,y=v=>T+(H-T-B)*(1-v/mx),bw=(W-L-R)/11,mk=cmp('bcy')==='marker';
@@ -322,7 +383,7 @@ function bcySvg(svg){
  M.forEach((m,i)=>{const x0=L+i*bw;if(i%step===0||i===10)g+=`<text x="${x0+bw/2}" y="${H-6}" text-anchor="middle">${m}</text>`;
   if(mk){g+=`<rect class="gb" x="${x0+bw*.2}" y="${y(c[i])}" width="${bw*.6}" height="${y(0)-y(c[i])}" fill="var(--c-p)" rx="${S.rb}"/><line x1="${x0+bw*.1}" x2="${x0+bw*.9}" y1="${y(p[i])}" y2="${y(p[i])}" stroke="var(--c-t2)" stroke-width="3"/>`}
   else{g+=`<rect class="gb" x="${x0+bw*.12}" y="${y(p[i])}" width="${bw*.36}" height="${y(0)-y(p[i])}" fill="var(--c-py)" rx="${S.rb}"/><rect class="gb" x="${x0+bw*.52}" y="${y(c[i])}" width="${bw*.36}" height="${y(0)-y(c[i])}" fill="var(--c-p)" rx="${S.rb}"/>`}
-  if(S.values==='all'&&(i%step===0||i===10)||S.values==='last'&&i===10)g+=`<text class="vl" x="${x0+(mk?bw/2:bw*.7)}" y="${y(Math.max(c[i],mk?p[i]:0))-6}" text-anchor="middle" style="fill:var(--c-t1)">${axis(c[i])}</text>`});
+  if(S.values==='all'&&(i%step===0||i===10)||S.values==='last'&&i===10)g+=`<text class="vl" x="${x0+(mk?bw/2:bw*.7)}" y="${y(Math.max(c[i],mk?p[i]:0))-6}" text-anchor="middle">${axis(c[i])}</text>`});
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
 }
 function wfSvg(svg){
@@ -333,7 +394,7 @@ function wfSvg(svg){
   if(t==='t'){a=lo;b=v;run=v;col='var(--c-p)';lab=axis(v)}else{a=run;b=run+v;run=b;col=v>=0?'var(--c-good)':'var(--c-bad)';lab=(v>=0?'+':'−')+axis(Math.abs(v))}
   const top=y(Math.max(a,b)),h=Math.max(2,Math.abs(y(a)-y(b)));
   if(prev!==null)g+=`<line x1="${x0-bw*.3}" x2="${x0}" y1="${y(prev)}" y2="${y(prev)}" stroke="var(--c-t2)" stroke-dasharray="2 2"/>`;
-  g+=`<rect class="gb" x="${x0}" y="${top}" width="${w}" height="${h}" fill="${col}" rx="${S.rb}"/><text class="vl" x="${x0+w/2}" y="${top-6}" text-anchor="middle" style="fill:var(--c-t1)">${S.symbols&&t==='d'?(v>=0?'▲ ':'▼ '):''}${lab}</text><text x="${x0+w/2}" y="${H-6}" text-anchor="middle">${n}</text>`;prev=run});
+  g+=`<rect class="gb" x="${x0}" y="${top}" width="${w}" height="${h}" fill="${col}" rx="${S.rb}"/><text class="vl" x="${x0+w/2}" y="${top-6}" text-anchor="middle">${S.symbols&&t==='d'?(v>=0?'▲ ':'▼ '):''}${lab}</text><text x="${x0+w/2}" y="${H-6}" text-anchor="middle">${n}</text>`;prev=run});
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
 }
 function barsHtml(){const rt=regs.map(k=>[k,tot(sum([k],'2026'))]).sort((a,b)=>b[1][0]-a[1][0]),mx=rt[0][1][0];return `<div class="bars">${rt.map(([k,v],i)=>`<div class="br${S.hl==='all'||(S.hl==='max'&&i===0)?' hl':''}" tabindex="0"><span>${k}</span><div class="t"><div class="f" style="width:${v[0]/mx*76}%"></div>${S.values==='none'?'':`<span class="n" style="left:${v[0]/mx*76}%">${axis(v[0])}</span>`}</div></div>`).join('')}</div>`}
@@ -358,7 +419,8 @@ function drawB(){
 }
 
 $('tdash').onclick=()=>{tab='dash';apply()};$('tbb').onclick=()=>{tab='bb';apply()};
-$('pvb').addEventListener('change',e=>{if(e.target.id==='bfocus'){focus=e.target.value;apply()}});
+$('pvb').addEventListener('change',e=>{if(e.target.id==='bfocus'){focus=e.target.value;apply()}const kk=e.target.dataset?.kk;if(kk){if(kk==='dstyle')S.cmp={...(S.cmp||{}),delta:e.target.value};else K()[kk]=e.target.value;cur='';apply()}});
+$('pvb').addEventListener('click',e=>{const b=e.target.closest('[data-kp]');if(!b)return;const k=K(),p=b.dataset.kp;k.parts=k.parts.includes(p)?k.parts.filter(x=>x!==p):KPARTS.map(x=>x[0]).filter(x=>x===p||k.parts.includes(x));cur='';apply()});
 $('pvb').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;S.cmp={...(S.cmp||{}),[b.dataset.b]:b.dataset.v};apply()});
 // ---------- Export ----------
 const LOCN={'en-US':'thousands separator comma, decimal point (en-US)','en-GB':'thousands separator comma, decimal point (en-GB)','de-DE':'thousands separator period, decimal comma (de-DE)'};
@@ -370,6 +432,7 @@ function exportAll(){
  $('xb').textContent=[`Style: ${cur?PRE[cur].name:'custom'}`,
  `Colors\n- Accent: ${L.p} (dark ${K.p}); text on accent ${L.onp}\n- Neutrals: page ${L.page}, card ${L.card}, text ${L.t1}, muted ${L.t2}, border ${L.line}, grid ${L.gridl}\n- Status good / bad / warning: ${L.good} / ${L.bad} / ${L.warn} (surface ${L.warnbg})\n- Bars without highlight: ${L.grey}; highlight: ${L.p} (${({hover:'on hover',max:'largest value',all:'all bars'})[S.hl]})\n- Year comparison current / previous: ${L.p} / ${L.py}${S.pyDash?' dashed':''}\n- Dark mode: yes; page ${K.page}, card ${K.card}, text ${K.t1}, muted ${K.t2}, border ${K.line}, bars ${K.grey}, previous year ${K.py}, good ${K.good}, bad ${K.bad}`,
  `Fonts and numbers\n- Headings: ${S.fHead} ${S.wHead}; numbers: ${S.fNum} ${S.wNum} (tabular); body: ${S.fText}\n- Sizes: title ${S.sTitle}px, KPI ${S.sKpi}px, text ${S.sText}px, label ${S.sLabel}px, line height ${S.lh}\n- Labels: ${S.caps?'capitals, letter spacing '+S.track+' em':'normal case'}\n- Number format: ${LOCN[S.loc]}, percentages with ${S.dec} decimal(s), amounts in ${unitLabel()}, dates as ${S.date}`,
+ `Text roles\n${ROLES.map(([k,n])=>{const v=tr(k);return `- ${n}: ${v.f} ${v.w}, ${v.s}px, ${({t1:'text',t2:'muted text',kpi:'KPI value color',p:'accent',acc2:'brand accent'})[v.c]}`}).join('\n')}`,
  `Page layout\n- Logo: ${S.logo?'uploaded file':'wordmark “'+S.brand+'”'}\n- Header: title${S.accLine?' with a short accent rule':''}, one sentence under the title, data date and source on the right\n- Sample data banner: ${S.banner?'yes':'no'}; filter row: ${S.filter?'yes':'no'}; footer with source, date, definitions: ${S.footer?'yes':'no'}`,
  `Charts\n- Values: ${({all:'on every data point',last:'last point only',none:'none, tooltip only'})[S.values]}\n- Tooltip always, legend from 2 series\n- Good/bad: ${S.symbols?'color plus ▲▼':'color only'}\n- Line ${S.lineW}px${S.points?', with dots':''}; grid ${S.grid?'on':'off'}`,
  `Layout\n- Spacing grid ${S.u}px; corners cards ${S.r}px, bars ${S.rb}px; border ${S.bw}px; ${S.shadow?'shadow':'no shadow'}; max. width ${S.maxw}px`].join('\n\n');
@@ -388,10 +451,14 @@ function tokCss(){
  const L=S.light,K=S.dark,c=common();
  const fonts=`  --font-head: ${c['--f-head']};\n  --font-num: ${c['--f-num']};\n  --font-text: ${c['--f-text']};`;
  const col=m=>`  --c-accent: ${m.p}; --c-brand: ${m.acc2||m.p}; --c-on-accent: ${m.onp};\n  --c-page: ${m.page}; --c-card: ${m.card}; --c-line: ${m.line}; --c-grid: ${m.gridl};\n  --c-text: ${m.t1}; --c-text-muted: ${m.t2}; --c-kpi: ${m.kpi};\n  --c-bar: ${m.grey}; --c-bar-hl: ${m.p}; --c-cy: ${m.p}; --c-py: ${m.py};\n  --c-good: ${m.good}; --c-bad: ${m.bad}; --c-warn: ${m.warn}; --c-warn-bg: ${m.warnbg};`;
- return `:root {\n  color-scheme: light;\n${fonts}\n  --w-head: ${S.wHead}; --w-num: ${S.wNum};\n  --s-title: ${S.sTitle}px; --s-kpi: ${S.sKpi}px; --s-text: ${S.sText}px; --s-label: ${S.sLabel}px; --lh: ${S.lh};\n  --u: ${S.u}px; --r: ${S.r}px; --r-bar: ${S.rb}px; --bw: ${S.bw}px;\n${col(L)}\n}\n@media (prefers-color-scheme: dark) {\n  :root:not([data-theme=light]) {\n    color-scheme: dark;\n${col(K).replace(/^/gm,'  ')}\n  }\n}\n:root[data-theme=dark] {\n  color-scheme: dark;\n${col(K)}\n}`;
+ return `:root {\n  color-scheme: light;\n${fonts}\n  --w-head: ${S.wHead}; --w-num: ${S.wNum};\n  --s-title: ${S.sTitle}px; --s-kpi: ${S.sKpi}px; --s-text: ${S.sText}px; --s-label: ${S.sLabel}px; --lh: ${S.lh};\n  --u: ${S.u}px; --r: ${S.r}px; --r-bar: ${S.rb}px; --bw: ${S.bw}px;\n${roleTok()}\n${col(L)}\n}\n@media (prefers-color-scheme: dark) {\n  :root:not([data-theme=light]) {\n    color-scheme: dark;\n${col(K).replace(/^/gm,'  ')}\n  }\n}\n:root[data-theme=dark] {\n  color-scheme: dark;\n${col(K)}\n}`;
 }
+const TOKN={title:'--t-title',kpi:'--t-kpi-value',label:'--t-label',cval:'--t-chart-value',axis:'--t-axis',tnum:'--t-table-num',body:'--t-body'};
+const CTOK={t1:'--c-text',t2:'--c-text-muted',kpi:'--c-kpi',p:'--c-accent',acc2:'--c-brand'};
+function roleTok(){return ROLES.map(([k])=>{const v=tr(k);return `  ${TOKN[k]}: ${v.w} ${v.s}px ${FONTS[v.f][0]};`}).join('\n')}
+function roleTable(){return '| Role | Used for | Font token | Color |\n|---|---|---|---|\n'+ROLES.map(([k,n,w])=>{const v=tr(k);return `| ${n} | ${w} | \`font: var(${TOKN[k]})\` (${v.f} ${v.w}, ${v.s}px) | \`${CTOK[v.c]}\` |`}).join('\n')}
 function hexes(){return [...new Set([...Object.values(S.light),...Object.values(S.dark)].filter(v=>/^#[0-9a-f]{6}$/i.test(v)).map(v=>v.toLowerCase()))]}
-function gfLink(){const fam=[...new Set([...(S.logo?[]:['Inter']),S.fHead,S.fNum,S.fText])].map(f=>FONTS[f]?.[1]).filter(Boolean);return fam.length?'https://fonts.googleapis.com/css2?'+fam.map(f=>'family='+f).join('&')+'&display=swap':''}
+function gfLink(){const fam=[...new Set([...(S.logo?[]:['Inter']),...usedFonts()])].map(f=>FONTS[f]?.[1]).filter(Boolean);return fam.length?'https://fonts.googleapis.com/css2?'+fam.map(f=>'family='+f).join('&')+'&display=swap':''}
 function brandHtml(){return S.logo?`<img class="logo" src="assets/${logoName()}" alt="${esc(S.brand)}" height="32">`:`<div class="wordmark" style="font: 800 20px/1 'Inter', Arial, sans-serif; letter-spacing: -0.02em; color: var(--c-text)">${esc(S.brand).replace(/&amp;/g,'<span style="color: var(--c-brand)">&amp;</span>')}</div>`}
 function logoName(){if(!S.logo)return '';return 'logo.'+(S.logo.startsWith('data:image/svg')?'svg':S.logo.startsWith('data:image/jpeg')?'jpg':S.logo.startsWith('data:image/webp')?'webp':'png')}
 const VAL={all:'on every data point; on phones with more than 12 points every second one, always the last',last:'only on the last point of each series, all others in the tooltip',none:'no values on the points, all values in the tooltip'};
@@ -443,7 +510,11 @@ ${FN}
 
 - Headings: ${S.fHead}, weight ${S.wHead}${S.tHead?`, letter spacing ${S.tHead} em`:''}. Numbers: ${S.fNum}, weight ${S.wNum}, always \`font-variant-numeric: tabular-nums\` so columns line up. Text and labels: ${S.fText}, 400 and 600.
 - ${gf?`Load with \`<link rel="stylesheet" href="${gf}">\`, because only these cuts are allowed; the fallback fonts are in the token.`:'System font, nothing to load, because it is available everywhere instantly.'}
-- Sizes: title ${S.sTitle}px, KPI ${S.sKpi}px, text ${S.sText}px, labels ${S.sLabel}px, line height ${S.lh}. Nothing below ${Math.min(S.sLabel,12)}px, because it becomes unreadable on phones.
+- Every text has a role. Use the role's font token and color, never a size picked by feel, because the same kind of text must look the same on every page:
+
+${roleTable()}
+
+- Line height ${S.lh}. Nothing below ${Math.min(S.sLabel,11)}px, because it becomes unreadable on phones.
 - Labels, column headers and card titles ${S.caps?`in capitals with ${S.track} em letter spacing, because that keeps them quiet and lets the numbers lead`:'in normal case'}.
 - Headings in sentence case and without a period at the end, because they are labels, not sentences. Titles left-aligned, numbers in tables right-aligned.
 
@@ -547,7 +618,7 @@ ${FN}
 - Every chart has a tooltip, because no axis can be read precisely on a phone.
 - Legend from two series up, top left, because it is read before the chart.
 - One y-axis, never two, because two scales suggest false relationships.
-- Grid ${S.grid?'subtle in `--c-grid`':'off'}; axis text in \`--c-text-muted\`, ${S.sLabel}px.
+- Grid ${S.grid?'subtle in `--c-grid`':'off'}. Axis text: font from \`--t-axis\`, color \`${CTOK[tr('axis').c]}\`. Values on bars and points: font from \`--t-chart-value\`, color \`${CTOK[tr('cval').c]}\`. In ECharts set \`fontFamily\`, \`fontSize\` and \`fontWeight\` from the same values, because ECharts cannot read a CSS font shorthand.
 - Renderer \`svg\`, because text stays sharp and the font applies.
 - ${S.anim?`Animation only on the first draw (${S.animMs} ms): in ECharts lines run from left to right by themselves, bars grow from the axis. When filtering, call \`setOption\` without \`notMerge\` so only a 300 ms cross-fade happens.`:'No animation: `animation: false` in every chart.'}
 
@@ -678,46 +749,7 @@ Hover: vertical guide line and tooltip. Missing months: a gap, not 0, because 0 
 - Missing months entered as 0.
 - Two y-axes for actual and plan.
 `;
- files['components/kpi.md']=`# KPI tile
-
-Part of the skill \`${n}\`. Load \`SKILL.md\` first, and \`charts/colors.md\` for changes.
-
-## When
-
-The two to four most important numbers at the top of the page. Never more than four in a row, because then none of them is important.
-
-## Pattern (placeholder data)
-
-${FN}html
-<div class="kpi${S.kline?' first':''}">
-  <div class="kpi-label">Revenue</div>
-  <div class="kpi-value">${esc(big(4882000))}</div>
-  <div class="kpi-delta"><span class="up">${S.symbols?'▲ ':''}${pct(2.8)}</span> vs. prev. year</div>
-</div>
-${FN}
-${FN}css
-.kpi { background: var(--c-card); border: var(--bw) solid var(--c-line); border-radius: var(--r); padding: calc(var(--u)*4); }
-.kpi-label { font: 600 var(--s-label) var(--font-text); color: var(--c-text-muted);${S.caps?` text-transform: uppercase; letter-spacing: ${S.track}em;`:''} }
-.kpi-value { font: var(--w-num) var(--s-kpi)/1.15 var(--font-num); font-variant-numeric: tabular-nums; color: var(--c-kpi); }
-.kpi-delta { font-size: var(--s-label); color: var(--c-text-muted); }
-.up { color: var(--c-good); } .down { color: var(--c-bad); }${S.kline?`\n.kpi.first { border-left: ${S.kline}px solid var(--c-accent); }`:''}
-${FN}
-
-## Rules
-
-- Value with unit, change with sign${S.symbols?' and ▲ ▼':''} and reference (“vs. prev. year”), because a number without a comparison says nothing.
-- Large amounts in ${unitLabel()}, percentages with ${dec()}.
-- Tiles equally high, grid \`repeat(auto-fit, minmax(180px, 1fr))\`, because they then wrap by themselves.
-
-## States
-
-Normal; no hover, because tiles are not clickable (otherwise border in \`--c-accent\`); no value: “–” and a note in the tooltip. Phone: one or two columns.
-
-## Common mistakes
-
-- Change shown only by color, without symbol and sign.
-- Number without a reference period.
-`;
+ files['components/kpi.md']=kpiMd(n);
  files['components/tables.md']=`# Table
 
 Part of the skill \`${n}\`. Load \`SKILL.md\` first.
@@ -739,8 +771,8 @@ ${FN}css
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: calc(var(--u)*2); border-bottom: 1px solid var(--c-line); text-align: right; }
 th:first-child, td:first-child { text-align: left; }
-th { font: 600 var(--s-label) var(--font-text); color: var(--c-text-muted);${S.caps?` text-transform: uppercase; letter-spacing: ${S.track}em;`:''} }
-td { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+th { font: var(--t-label); color: var(${CTOK[tr('label').c]});${S.caps?` text-transform: uppercase; letter-spacing: ${S.track}em;`:''} }
+td { font: var(--t-table-num); color: var(${CTOK[tr('tnum').c]}); font-variant-numeric: tabular-nums; }
 ${FN}
 
 ## Rules
@@ -821,10 +853,61 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => char
  extraFiles(files,n);
  return files;
 }
+function kpiMd(n){
+ const k=K(),P=k.parts,m=metrics(regs)[0],has=p=>P.includes(p);
+ const NAMES={period:'period label under the label (e.g. “Jan–Nov 2026”)',py:'comparison with the previous year',plan:'comparison with the plan',periods:'three comparison values side by side: last month, last 3 months, year to date',spark:'sparkline of the last months',progress:'progress bar to the target, with “x% of plan” below',info:'info icon ⓘ next to the label; the definition sits in `title` and `aria-label`'};
+ const tile=kpiTile(m,0).replace(/ class="card kpi[^"]*"/,' class="kpi"').replace(/<svg class="spk"[\s\S]*?<\/svg>/,'<svg class="spk" aria-hidden="true"><!-- sparkline --></svg>').replace(/<span class="(up|dn)">/g,(x,a)=>`<span class="delta ${a==='dn'?'down':'up'}">`).replace(/class="badge (up|dn)"/g,(x,a)=>`class="delta badge ${a==='dn'?'down':'up'}"`).replace(/class="l"/,'class="kpi-label"').replace(/class="v"/,'class="kpi-value"').replace(/class="dl"/,'class="kpi-delta"').replace(/class="per1"/,'class="kpi-period"').replace(/class="prog"/,'class="kpi-progress"').replace(/><div/g,'>\n  <div').replace(/<\/div><\/div>$/,'</div>\n</div>');
+ const fr={border:'a 1px border in `--c-line`',fill:'a filled surface in `--c-card` without a border',shadow:'a light shadow without a border',none:'no frame at all; tiles stand on the page'}[k.frame];
+ return `# KPI tile
+
+Part of the skill \`${n}\`. Load \`SKILL.md\` first, and \`components/delta.md\` and \`charts/colors.md\` for changes.
+
+## When
+
+The two to four most important numbers at the top of the page. Never more than four in a row, because then none of them is important.
+
+## What a tile shows
+
+Always: the label (above) and the value. Then, in this order:
+${P.length?P.map((p,i)=>`${i+1}. ${NAMES[p]}`).join('\n'):'Nothing else: label and value only.'}
+
+Use exactly these parts on every tile, because tiles must read the same way. Leave a part out only where the data for it does not exist (e.g. no plan for units), never invent it.
+
+## Pattern (placeholder data)
+
+${FN}html
+${tile}
+${FN}
+${FN}css
+.kpis { display: grid; gap: calc(var(--u)*4); grid-template-columns: ${k.hero==='1'?`minmax(0, 2fr) repeat(${(k.cols==='auto'?4:+k.cols)-1}, minmax(0, 1fr))`:k.cols==='auto'?'repeat(auto-fit, minmax(180px, 1fr))':`repeat(${k.cols}, minmax(0, 1fr))`}; }
+.kpi { ${k.frame==='none'?'padding: calc(var(--u)*4) 0;':`padding: calc(var(--u)*4); border-radius: var(--r); ${k.frame==='border'?'border: var(--bw) solid var(--c-line); background: var(--c-card);':k.frame==='fill'?'background: var(--c-card);':'background: var(--c-card); box-shadow: 0 1px 3px rgb(0 0 0/.08), 0 4px 12px rgb(0 0 0/.06);'}`}${k.align==='center'?' text-align: center;':''} }
+.kpi-label { font: var(--t-label); color: var(${CTOK[tr('label').c]});${S.caps?` text-transform: uppercase; letter-spacing: ${S.track}em;`:''} }
+.kpi-value { font: var(--t-kpi-value); line-height: 1.15; font-variant-numeric: tabular-nums; color: var(${CTOK[tr('kpi').c]}); }${k.unitSmall==='1'?'\n.kpi-value .u { font-size: .6em; }':''}
+.kpi-delta { font-size: var(--s-label); color: var(--c-text-muted); }${has('info')?'\n.kpi .info { display: inline-grid; place-items: center; width: 15px; height: 15px; border: 1px solid currentColor; border-radius: 50%; font: 600 10px/1 var(--font-text); text-transform: none; cursor: help; }':''}${has('period')?'\n.kpi-period { font-size: var(--s-label); color: var(--c-text-muted); }':''}${has('progress')?'\n.kpi-progress { height: 6px; background: var(--c-line); border-radius: 3px; overflow: hidden; } .kpi-progress i { display: block; height: 100%; background: var(--c-accent); }':''}${k.edge!=='none'?`\n.kpi:first-child { border-${k.edge}: ${S.kline||3}px solid var(--c-accent); }`:''}${k.hero==='1'?'\n.kpi:first-child .kpi-value { font-size: 1.5em; }':''}
+@media (max-width: 640px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }${k.hero==='1'?' .kpi:first-child { grid-column: 1 / -1; }':''} }
+${FN}
+
+## Rules
+
+- Value: ${k.fmt==='full'?`exact, e.g. ${cash(m.val,0)}`:`abbreviated in ${unitLabel()}, e.g. ${big(m.val)}`}${k.unitSmall==='1'?'; currency and unit signs at 60% of the number size in `<small class="u">`':''}, because ${k.fmt==='full'?'readers here need the exact figure':'the reader needs the size, not the last euro'}.
+- Comparisons as ${({pct:'percent',abs:'absolute difference',both:'percent with the absolute difference in brackets'})[k.cmpAs]}, written as in \`components/delta.md\`. Shares and rates (attainment, margins) change in percentage points (“pp”), never in percent.
+- Frame: ${fr}.${k.edge!=='none'?` The first tile gets a ${S.kline||3}px accent edge at the ${k.edge}, because it is the lead number.`:''}${k.hero==='1'?' The first tile is twice as wide and its value 1.5 times larger, because it is the lead number.':''}
+- ${k.align==='center'?'Everything centered in the tile.':'Everything left-aligned in the tile, because the eye starts at the label.'} ${k.cols==='auto'?'Tiles fill the row automatically.':`${k.cols} tiles per row on desktop.`} Two per row on phones.
+- Fixed for every style: the label sits above the value; the period is clear from the tile or the sentence under the title; numbers stand immediately and never count up, because a moving number cannot be read; good and bad depend on the metric (falling costs are good), ask when unsure.
+
+## States
+
+Normal; no hover, because tiles are not clickable (if a tile filters the page, border in \`--c-accent\` on hover and when active); no value: “–” with the reason in \`title\`; value not available yet: “–” and “pending” in muted text. Phone: two columns.
+
+## Common mistakes
+
+- Change shown only by color, without symbol and sign.
+- Percent instead of percentage points for rates.
+- A tile with a different set of parts than its neighbours.
+`;
+}
 function extraFiles(files,n){
- const kv=cmp('kpi'),dv=cmp('delta'),bv=cmp('bcy'),tv=cmp('tabs');
- const KV={plain:'Label and value, no comparison',delta:'Label, value and a comparison value below',spark:'Label, value, comparison value and a sparkline of the last months',periods:'Label, value and three comparison values side by side (month, 3 months, year to date)'};
- files['components/kpi.md']=files['components/kpi.md'].replace('## Rules',`## Default variant\n\n${KV[kv]}. Use other variants only when the request asks for them.${kv==='spark'?'\n\nSparkline: 2px line in `--c-accent`, last point marked, no axes, 36px high, because it only shows the direction.':''}${kv==='periods'?'\n\nPeriods: three columns with a small label and a comparison value as in `components/delta.md`.':''}\n\n## Rules`);
+ const dv=cmp('delta'),bv=cmp('bcy'),tv=cmp('tabs');
  files['components/delta.md']=`# Comparison value
 
 Part of the skill \`${n}\`. Load \`SKILL.md\` first.

@@ -46,6 +46,13 @@ Copy this block into `<style>` unchanged. Every color on the page comes from a t
   --w-head: 800; --w-num: 700;
   --s-title: 40px; --s-kpi: 28px; --s-text: 15px; --s-label: 11px; --lh: 1.5;
   --u: 4px; --r: 4px; --r-bar: 2px; --bw: 1px;
+  --t-title: 800 40px "Inter",Arial,sans-serif;
+  --t-kpi-value: 700 28px "Inter",Arial,sans-serif;
+  --t-label: 600 11px "Inter",Arial,sans-serif;
+  --t-chart-value: 700 11px "Inter",Arial,sans-serif;
+  --t-axis: 400 11px "Inter",Arial,sans-serif;
+  --t-table-num: 400 15px "Inter",Arial,sans-serif;
+  --t-body: 400 15px "Inter",Arial,sans-serif;
   --c-accent: #14161c; --c-brand: #e8795a; --c-on-accent: #ffffff;
   --c-page: #f4f1ea; --c-card: #fbf9f4; --c-line: #dedad0; --c-grid: #e8e4da;
   --c-text: #14161c; --c-text-muted: #5b5d63; --c-kpi: #14161c;
@@ -76,7 +83,19 @@ Copy this block into `<style>` unchanged. Every color on the page comes from a t
 
 - Headings: Inter, weight 800, letter spacing -0.02 em. Numbers: Inter, weight 700, always `font-variant-numeric: tabular-nums` so columns line up. Text and labels: Inter, 400 and 600.
 - Load with `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">`, because only these cuts are allowed; the fallback fonts are in the token.
-- Sizes: title 40px, KPI 28px, text 15px, labels 11px, line height 1.5. Nothing below 11px, because it becomes unreadable on phones.
+- Every text has a role. Use the role's font token and color, never a size picked by feel, because the same kind of text must look the same on every page:
+
+| Role | Used for | Font token | Color |
+|---|---|---|---|
+| Dashboard title | “Revenue 2026” | `font: var(--t-title)` (Inter 800, 40px) | `--c-text` |
+| KPI value | the big number in a tile | `font: var(--t-kpi-value)` (Inter 700, 28px) | `--c-kpi` |
+| Labels | KPI labels, card titles, table headers | `font: var(--t-label)` (Inter 600, 11px) | `--c-text-muted` |
+| Values on charts | numbers at bars and data points | `font: var(--t-chart-value)` (Inter 700, 11px) | `--c-text` |
+| Axis labels | months and scale on the axes | `font: var(--t-axis)` (Inter 400, 11px) | `--c-text-muted` |
+| Table numbers | numbers in table cells | `font: var(--t-table-num)` (Inter 400, 15px) | `--c-text` |
+| Body text | the sentence under the title, hints | `font: var(--t-body)` (Inter 400, 15px) | `--c-text-muted` |
+
+- Line height 1.5. Nothing below 11px, because it becomes unreadable on phones.
 - Labels, column headers and card titles in capitals with 0.06 em letter spacing, because that keeps them quiet and lets the numbers lead.
 - Headings in sentence case and without a period at the end, because they are labels, not sentences. Titles left-aligned, numbers in tables right-aligned.
 

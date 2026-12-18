@@ -45,7 +45,7 @@ new ResizeObserver(() => chart.resize()).observe(document.getElementById('c1'));
 - Every chart has a tooltip, because no axis can be read precisely on a phone.
 - Legend from two series up, top left, because it is read before the chart.
 - One y-axis, never two, because two scales suggest false relationships.
-- Grid subtle in `--c-grid`; axis text in `--c-text-muted`, 11px.
+- Grid subtle in `--c-grid`. Axis text: font from `--t-axis`, color `--c-text-muted`. Values on bars and points: font from `--t-chart-value`, color `--c-text`. In ECharts set `fontFamily`, `fontSize` and `fontWeight` from the same values, because ECharts cannot read a CSS font shorthand.
 - Renderer `svg`, because text stays sharp and the font applies.
 - Animation only on the first draw (900 ms): in ECharts lines run from left to right by themselves, bars grow from the axis. When filtering, call `setOption` without `notMerge` so only a 300 ms cross-fade happens.
 

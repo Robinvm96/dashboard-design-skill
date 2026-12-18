@@ -19,8 +19,8 @@ Detail values to look things up, below the charts. Not as a replacement for a ch
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: calc(var(--u)*2); border-bottom: 1px solid var(--c-line); text-align: right; }
 th:first-child, td:first-child { text-align: left; }
-th { font: 600 var(--s-label) var(--font-text); color: var(--c-text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
-td { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+th { font: var(--t-label); color: var(--c-text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+td { font: var(--t-table-num); color: var(--c-text); font-variant-numeric: tabular-nums; }
 ```
 
 ## Rules
