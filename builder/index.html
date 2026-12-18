@@ -147,6 +147,7 @@ textarea{width:100%;min-height:80px;font:12px ui-monospace,monospace;border:1px 
 .pv .tabs.ta-stretch{display:flex}.pv .tabs.ta-stretch button{flex:1}.pv .tabs.tz-small button{font-size:13px;min-height:36px}.pv .tabs .cnt{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--c-t1) 10%,transparent);font-size:12px}
 .pv .fbig{padding:calc(var(--u)*4) 0}.pv .cust{margin-top:12px;min-height:36px!important}
 .pv svg text.cmpv{fill:var(--c-t2);font-weight:400}.pv.an .pyd{opacity:0;animation:sb-fade .4s ease-out calc(var(--am)*.5) forwards}.pv .kset input{font:inherit;font-size:16px;color:var(--c-t1);background:var(--c-card);border:var(--bw) solid var(--c-line);border-radius:var(--r);padding:6px 8px;min-height:44px}
+.pv .kpi .bullet{position:relative;height:10px;background:var(--c-line);border-radius:2px;margin-top:12px}.pv .kpi .bullet .bv{position:absolute;left:0;top:2px;bottom:2px;border-radius:2px}.pv .kpi .bullet .bt{position:absolute;top:-3px;bottom:-3px;width:2px}
 </style>
 </head>
 <body>
@@ -218,9 +219,9 @@ function chk(k,n){return `<label class="row"><span>${n}</span><input type="check
 const ROLES=[['title','Dashboard title','“Revenue 2026”',()=>[S.fHead,S.sTitle,S.wHead,'t1']],['kpi','KPI value','the big number in a tile',()=>[S.fNum,S.sKpi,S.wNum,'kpi']],['label','Labels','KPI labels, card titles, table headers',()=>[S.fText,S.sLabel,600,'t2']],['cval','Values on charts','numbers at bars and data points',()=>[S.fNum,S.sLabel,S.wNum,'t1']],['axis','Axis labels','months and scale on the axes',()=>[S.fNum,11,400,'t2']],['tnum','Table numbers','numbers in table cells',()=>[S.fNum,S.sText,400,'t1']],['body','Body text','the sentence under the title, hints',()=>[S.fText,S.sText,400,'t2']]];
 const RCOL=[['t1','Text'],['t2','Muted text'],['kpi','KPI value color'],['p','Accent'],['acc2','Brand accent']];
 let role='kpi';
-const KPARTS=[['period','Period label','“Jan–Nov 2026” under the label'],['py','vs. previous year','change against the same months last year'],['plan','vs. plan','change against the plan'],['periods','Several periods','month, 3 months and year to date side by side'],['spark','Sparkline','small trend of the last months'],['progress','Progress to target','bar showing how much of the plan is reached'],['info','Info icon','ⓘ next to the label with the definition']];
-const KSET=[['cmpAs','Comparison as',[['pct','Percent'],['abs','Absolute'],['both','Percent and absolute']]],['fmt','Value',[['short','Abbreviated (€4.88M)'],['full','Exact (€4,881,996)']]],['unitSmall','Unit',[['0','Same size as the number'],['1','Smaller than the number']]],['frame','Frame',[['border','Border'],['fill','Filled surface'],['shadow','Shadow'],['none','No frame']]],['edge','Accent edge',[['none','None'],['left','Left on the first tile'],['top','Top on the first tile']]],['align','Alignment',[['left','Left'],['center','Centered']]],['cols','Tiles per row',[['auto','Automatic'],['2','2'],['3','3'],['4','4']]],['hero','First tile',[['0','Same size'],['1','Twice as wide, larger value']]]];
-function K(){if(!S.kpi){const v=(S.cmp||{}).kpi||'delta';S.kpi={parts:v==='plain'?[]:v==='spark'?['py','spark']:v==='periods'?['periods']:['py'],cmpAs:'pct',fmt:'short',unitSmall:'0',frame:'border',edge:S.kline?'left':'none',align:'left',cols:'auto',hero:'0'}}return S.kpi}
+const KPARTS=[['period','Period label','“Jan–Nov 2026” under the label'],['py','vs. previous year','change against the same months last year'],['plan','vs. plan','change against the plan'],['periods','Several periods','month, 3 months and year to date side by side'],['info','Info icon','ⓘ next to the label with the definition']];
+const KSET=[['viz','Chart under the value',[['none','None'],['spark','Sparkline'],['area','Sparkline with area'],['bars','Mini bars'],['barscmp','Mini bars vs. comparison'],['bullet','Bullet: value vs. target']]],['selc','Selected color',[['p','Accent'],['acc2','Brand accent'],['t1','Text color']]],['cmpc','Comparison color',[['py','Comparison grey'],['grey','Neutral bar grey'],['t2','Muted text'],['line','Light border tone']]],['cmpAs','Comparison as',[['pct','Percent'],['abs','Absolute'],['both','Percent and absolute']]],['fmt','Value',[['short','Abbreviated (€4.88M)'],['full','Exact (€4,881,996)']]],['unitSmall','Unit',[['0','Same size as the number'],['1','Smaller than the number']]],['frame','Frame',[['border','Border'],['fill','Filled surface'],['shadow','Shadow'],['none','No frame']]],['edge','Accent edge',[['none','None'],['left','Left on the first tile'],['top','Top on the first tile']]],['align','Alignment',[['left','Left'],['center','Centered']]],['cols','Tiles per row',[['auto','Automatic'],['2','2'],['3','3'],['4','4']]],['hero','First tile',[['0','Same size'],['1','Twice as wide, larger value']]]];
+function K(){if(S.kpi&&!S.kpi.viz){const p=S.kpi.parts||[];S.kpi.viz=p.includes('spark')?'spark':p.includes('progress')?'bullet':'none';S.kpi.parts=p.filter(x=>x!=='spark'&&x!=='progress');S.kpi.selc=S.kpi.selc||'p';S.kpi.cmpc=S.kpi.cmpc||'py'}if(!S.kpi){const v=(S.cmp||{}).kpi||'delta';S.kpi={parts:v==='plain'?[]:v==='spark'?['py','spark']:v==='periods'?['periods']:['py'],cmpAs:'pct',fmt:'short',unitSmall:'0',frame:'border',edge:S.kline?'left':'none',align:'left',cols:'auto',hero:'0'}}if(!S.kpi.viz)return K();return S.kpi}
 function tr(k){const d=ROLES.find(r=>r[0]===k)[4-1](),o=(S.tr||{})[k]||{};return {f:o.f||d[0],s:+o.s||d[1],w:+o.w||d[2],c:o.c||d[3],d}}
 function roleCtrls(){const r=ROLES.find(x=>x[0]===role),v=tr(role),o=(S.tr||{})[role]||{},d=v.d;
  return `<p class="why" style="margin:0 0 8px">Pick a text role. It is outlined in the preview while this group is open. “Default” follows the Fonts and Sizes groups.</p><label class="row"><span>Role</span><select id="trole">${ROLES.map(([k,n])=>`<option value="${k}"${k===role?' selected':''}>${n}</option>`).join('')}</select></label><p class="why">${r[2]}</p>`+
@@ -380,15 +381,23 @@ function metrics(rs){
  const c=sum(rs,'2026'),p=sum(rs,'2025'),C=tot(c),P=tot(p);
  const money=(s,f)=>({fmtS:v=>s(v),fmtF:v=>f(v)});
  return [
-  {l:'Revenue',val:C[0],prev:P[0],plan:C[1],ser:c.map(m=>m[0]),pser:p.map(m=>m[0]),...money(big,v=>cash(v,0)),def:'Sum of revenue in the selected months, before returns.'},
-  {l:'Plan attainment',val:C[0]/C[1]*100,prev:P[0]/P[1]*100,kind:'pct',ser:c.map(m=>m[0]/m[1]*100),fmtS:v=>nf(v,+S.dec)+(isDe()?' %':'%'),fmtF:v=>nf(v,+S.dec)+(isDe()?' %':'%'),def:'Actual revenue divided by planned revenue.'},
-  {l:'Units sold',val:C[2],prev:P[2],ser:c.map(m=>m[2]),pser:p.map(m=>m[2]),fmtS:v=>nf(v),fmtF:v=>nf(v),def:'Number of items sold.'},
-  {l:'Avg. revenue per unit',val:C[0]/C[2],prev:P[0]/P[2],ser:c.map(m=>m[0]/(m[2]||1)),fmtS:v=>cash(v),fmtF:v=>cash(v),def:'Revenue divided by units sold.'}];
+  {l:'Revenue',val:C[0],prev:P[0],plan:C[1],ser:c.map(m=>m[0]),pser:p.map(m=>m[0]),cser:p.map(m=>m[0]),...money(big,v=>cash(v,0)),def:'Sum of revenue in the selected months, before returns.'},
+  {l:'Plan attainment',val:C[0]/C[1]*100,prev:P[0]/P[1]*100,kind:'pct',ser:c.map(m=>m[0]/m[1]*100),cser:p.map(m=>m[0]/m[1]*100),fmtS:v=>nf(v,+S.dec)+(isDe()?' %':'%'),fmtF:v=>nf(v,+S.dec)+(isDe()?' %':'%'),def:'Actual revenue divided by planned revenue.'},
+  {l:'Units sold',val:C[2],prev:P[2],ser:c.map(m=>m[2]),pser:p.map(m=>m[2]),cser:p.map(m=>m[2]),fmtS:v=>nf(v),fmtF:v=>nf(v),def:'Number of items sold.'},
+  {l:'Avg. revenue per unit',val:C[0]/C[2],prev:P[0]/P[2],ser:c.map(m=>m[0]/(m[2]||1)),cser:p.map(m=>m[0]/(m[2]||1)),fmtS:v=>cash(v),fmtF:v=>cash(v),def:'Revenue divided by units sold.'}];
 }
 function dWrap(up,txt,ref){const cls=up?'up':'dn',sym=S.symbols?(up?'▲ ':'▼ '):'';return (cmp('delta')==='badge'?`<span class="badge ${cls}">${sym}${txt}</span>`:`<span class="${cls}">${sym}${txt}</span>`)+(ref?` <span class="ref">${ref}</span>`:'')}
 function dTxt(m,a,b){const k=K();if(m.kind==='pct'){const x=a-b;return [x>=0,(x>=0?'+':'−')+nf(Math.abs(x),+S.dec)+' pp']}const p=(a/b-1)*100,ab=a-b,sa=(ab>=0?'+':'−')+m.fmtS(Math.abs(ab));return [p>=0,k.cmpAs==='abs'?sa:k.cmpAs==='both'?pct(p)+' ('+sa+')':pct(p)]}
 function deltaHtml(v,ref){return dWrap(v>=0,pct(v),ref)}
 function unitWrap(s){return K().unitSmall==='1'?s.replace(/([^\d.,\s−+%]+|%)/g,'<small class="u">$1</small>'):s}
+function kviz(m){
+ const k=K(),v=k.viz,SC=cvar(k.selc),CC=cvar(k.cmpc),a=m.ser,b=m.cser||[];if(v==='none')return '';
+ const W=320,H=48;
+ if(v==='spark'||v==='area'){const mx=Math.max(...a),mn=Math.min(...a),x=i=>i*W/(a.length-1),y=q=>H-4-(q-mn)/(mx-mn||1)*(H-8),pts=a.map((q,i)=>x(i)+','+y(q)).join(' ');return `<svg class="spk" viewBox="0 0 ${W} ${H}" aria-hidden="true">${v==='area'?`<polygon points="0,${H} ${pts} ${W},${H}" fill="${SC}" fill-opacity=".14"/>`:''}<polyline class="ln" pathLength="1" points="${pts}" fill="none" stroke="${SC}" stroke-width="2"/><circle class="pt" cx="${x(a.length-1)}" cy="${y(a[a.length-1])}" r="3" fill="${SC}"/></svg>`}
+ if(v==='bars'||v==='barscmp'){const cmp=v==='barscmp'&&b.length,all=cmp?[...a,...b]:a,mx=Math.max(...all),mn=Math.min(...all)*.9,n=a.length,bw=W/n,y=q=>(q-mn)/(mx-mn||1)*(H-4)+2;let g='';a.forEach((q,i)=>{if(cmp){g+=`<rect class="gb" x="${i*bw+bw*.12}" y="${H-y(b[i])}" width="${bw*.36}" height="${y(b[i])}" fill="${CC}" rx="1"/><rect class="gb" x="${i*bw+bw*.5}" y="${H-y(q)}" width="${bw*.36}" height="${y(q)}" fill="${SC}" rx="1"/>`}else g+=`<rect class="gb" x="${i*bw+bw*.15}" y="${H-y(q)}" width="${bw*.7}" height="${y(q)}" fill="${i===n-1?SC:CC}" rx="1"/>`});return `<svg class="spk" viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg>`}
+ if(v==='bullet'){const t=m.plan||m.prev,mx=Math.max(m.val,t)*1.15,pv=m.val/mx*100,pt=t/mx*100;return `<div class="bullet" role="img" aria-label="${m.plan?'vs. plan':'vs. previous year'}"><i class="bv" style="width:${pv}%;background:${SC}"></i><i class="bt" style="left:${pt}%;background:${CC==='var(--c-line)'?'var(--c-t2)':'var(--c-t1)'}"></i></div><div class="ref">${m.plan?'Marker: plan':'Marker: previous year'}</div>`}
+ return '';
+}
 function kpiTile(m,i){
  const k=K(),P=k.parts,v=k.fmt==='full'?m.fmtF(m.val):m.fmtS(m.val);
  let h=`<div class="l">${m.l}${P.includes('info')?` <span class="info" tabindex="0" title="${esc(m.def)}" aria-label="${esc(m.def)}">i</span>`:''}</div>`;
@@ -398,8 +407,7 @@ function kpiTile(m,i){
  if(P.includes('plan')&&m.plan){const [u,t]=dTxt(m,m.val,m.plan);dl.push(dWrap(u,t,'vs. plan'))}
  if(dl.length)h+=`<div class="dl">${dl.join('<br>')}</div>`;
  if(P.includes('periods')&&m.pser){const s=m.ser,p=m.pser,q=(a,b)=>a.slice(a.length-b).reduce((x,y)=>x+y,0);h+=`<div class="per">${[['Nov',1],['3 months',3],['Jan–Nov',11]].map(([l,n])=>`<div><span class="l">${l}</span>${deltaHtml((q(s,n)/q(p,n)-1)*100,'')}</div>`).join('')}</div>`}
- if(P.includes('spark'))h+=spark(m.ser);
- if(P.includes('progress')&&m.plan){const r=m.val/m.plan;h+=`<div class="prog" role="img" aria-label="${nf(r*100,0)}% of plan"><i style="width:${Math.min(r,1)*100}%"></i></div><div class="ref">${nf(r*100,+S.dec)}${isDe()?' %':'%'} of plan</div>`}
+ h+=kviz(m);
  const cls=['card','kpi','fr-'+k.frame,'al-'+k.align];if(i===0&&k.edge!=='none')cls.push('edge-'+k.edge);if(i===0&&k.hero==='1')cls.push('hero');
  return `<div class="${cls.join(' ')}">${h}</div>`;
 }
@@ -922,8 +930,10 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => char
 }
 function kpiMd(n){
  const k=K(),P=k.parts,m=metrics(regs)[0],has=p=>P.includes(p);
- const NAMES={period:'period label under the label (e.g. “Jan–Nov 2026”)',py:'comparison with the previous year',plan:'comparison with the plan',periods:'three comparison values side by side: last month, last 3 months, year to date',spark:'sparkline of the last months',progress:'progress bar to the target, with “x% of plan” below',info:'info icon ⓘ next to the label; the definition sits in `title` and `aria-label`'};
- const tile=kpiTile(m,0).replace(/ class="card kpi[^"]*"/,' class="kpi"').replace(/<svg class="spk"[\s\S]*?<\/svg>/,'<svg class="spk" aria-hidden="true"><!-- sparkline --></svg>').replace(/<span class="(up|dn)">/g,(x,a)=>`<span class="delta ${a==='dn'?'down':'up'}">`).replace(/class="badge (up|dn)"/g,(x,a)=>`class="delta badge ${a==='dn'?'down':'up'}"`).replace(/class="l"/,'class="kpi-label"').replace(/class="v"/,'class="kpi-value"').replace(/class="dl"/,'class="kpi-delta"').replace(/class="per1"/,'class="kpi-period"').replace(/class="prog"/,'class="kpi-progress"').replace(/><div/g,'>\n  <div').replace(/<\/div><\/div>$/,'</div>\n</div>');
+ const NAMES={period:'period label under the label (e.g. “Jan–Nov 2026”)',py:'comparison with the previous year',plan:'comparison with the plan',periods:'three comparison values side by side: last month, last 3 months, year to date',info:'info icon ⓘ next to the label; the definition sits in `title` and `aria-label`'};
+ const VIZ={none:'No chart under the value.',spark:'A sparkline of the last months under the value: 2px line in the selected color, last point marked, no axes, 48px high, because it only shows the direction.',area:'A sparkline with a light area (14% opacity) under it, in the selected color, no axes, 48px high.',bars:'Mini bars of the last months under the value, no axes, 48px high: all bars in the comparison color, the latest one in the selected color, because the latest period is the news.',barscmp:'Mini bars per month under the value, each month as a pair: comparison bar (left, comparison color) and selected bar (right, selected color), no axes, 48px high.',bullet:'A bullet bar under the value: 10px track in `--c-line`, the value as a bar in the selected color, the target (plan, or the previous year if there is no plan) as a 2px vertical marker, with “Marker: plan” below.'};
+ const TK={p:'--c-accent',acc2:'--c-brand',t1:'--c-text',py:'--c-py',grey:'--c-bar',t2:'--c-text-muted',line:'--c-line'};
+ const tile=kpiTile(m,0).replace(/ class="card kpi[^"]*"/,' class="kpi"').replace(/<svg class="spk"[\s\S]*?<\/svg>/,'<svg class="spk" aria-hidden="true"><!-- chart under the value, see above --></svg>').replace(/<span class="(up|dn)">/g,(x,a)=>`<span class="delta ${a==='dn'?'down':'up'}">`).replace(/class="badge (up|dn)"/g,(x,a)=>`class="delta badge ${a==='dn'?'down':'up'}"`).replace(/class="l"/,'class="kpi-label"').replace(/class="v"/,'class="kpi-value"').replace(/class="dl"/,'class="kpi-delta"').replace(/class="per1"/,'class="kpi-period"').replace(/class="prog"/,'class="kpi-progress"').replace(/><div/g,'>\n  <div').replace(/<\/div><\/div>$/,'</div>\n</div>');
  const fr={border:'a 1px border in `--c-line`',fill:'a filled surface in `--c-card` without a border',shadow:'a light shadow without a border',none:'no frame at all; tiles stand on the page'}[k.frame];
  return `# KPI tile
 
@@ -937,6 +947,10 @@ The two to four most important numbers at the top of the page. Never more than f
 
 Always: the label (above) and the value. Then, in this order:
 ${P.length?P.map((p,i)=>`${i+1}. ${NAMES[p]}`).join('\n'):'Nothing else: label and value only.'}
+
+## Chart under the value
+
+${VIZ[k.viz]}${k.viz==='none'?'':` Selected color \`${TK[k.selc]}\`, comparison color \`${TK[k.cmpc]}\`. Same chart type on every tile in a row; draw it as inline SVG, not as an ECharts instance, because forty tiny charts would be slow.`}
 
 Use exactly these parts on every tile, because tiles must read the same way. Leave a part out only where the data for it does not exist (e.g. no plan for units), never invent it.
 
