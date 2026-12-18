@@ -8,7 +8,7 @@ allowed-tools: Bash, Read
 
 # Dashboard style “Prompt & Practice”
 
-Made with the Dashboard Style Builder. Applies to every HTML page with data that you build for Prompt & Practice.
+Made with the [Dashboard Style Builder](https://github.com/Robinvm96/dashboard-design-skill). Applies to every HTML page with data that you build for Prompt & Practice.
 
 ## 1. Precedence when rules conflict
 

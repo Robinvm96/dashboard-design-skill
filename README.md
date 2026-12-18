@@ -2,6 +2,8 @@
 
 Companion repository for the article **“How to create your custom Dashboard Design Skill”** on [Prompt & Practice](https://promptandpracticeai.substack.com).
 
+> New Claude prompts, tools and skills, regularly: [subscribe to Prompt & Practice](https://promptandpracticeai.substack.com/subscribe).
+
 Ask Claude for a dashboard and you get a good one: clean, with KPIs, charts and filters. Ask again in a new chat and you get a slightly different good one. A **design skill** fixes that. It is a small folder of instructions that Claude reads before every dashboard, so every page comes out in your colors, fonts, layout and rules.
 
 This repo gives you everything to build your own:
@@ -53,6 +55,15 @@ dashboard-style-prompt-practice/
 - **Sample data only.** Every number in this repo is made up and marked as such.
 - **The example brand is an example.** “Prompt & Practice” and its colors are the author's own style, included only to show what a finished skill looks like. Build your own style rather than reusing it.
 - The ZIP download works when you open the builder as a local file or on GitHub Pages. Inside a Claude artifact shared outside your organization, downloads may be blocked; copy the files from the list under the download button instead.
+
+## More like this
+
+This repo is part of [Prompt & Practice](https://promptandpracticeai.substack.com), a newsletter about using Claude in real work: prompts, tools and skills you can copy, with the material behind them on GitHub.
+
+- Newsletter: [promptandpracticeai.substack.com](https://promptandpracticeai.substack.com/subscribe)
+- YouTube: [@prompt.and.practice](https://www.youtube.com/@prompt.and.practice)
+
+The skills you export from the builder contain your brand only. Nothing from Prompt & Practice ends up in your dashboards.
 
 ## License
 
