@@ -1,4 +1,4 @@
-# Bar chart, one series
+# Bar chart (ranking)
 
 Part of the skill `dashboard-style-prompt-practice`. Load `SKILL.md`, `charts/echarts.md` and `charts/colors.md` first.
 
@@ -22,6 +22,18 @@ chart.setOption({ ...base(),
     label: { show: true, position: 'right', formatter: p => fmt.format(p.value),
       fontFamily: css('--font-num'), color: css('--c-text') } }] });
 ```
+
+## Settings in this style
+
+Chosen in the Style Builder. Follow them unless the request asks for something else.
+
+- Direction: horizontal bars: categories on the y-axis (`inverse: true`), because names stay readable.
+- Order: largest first, because the ranking is the message.
+- Values: as in the Charts rules of SKILL.md.
+- Bar thickness: `barWidth: '30%'`.
+- Highlight: grey bars, accent on hover.
+- Average line: no average line.
+- Category names: category names left of the bar.
 
 ## Rules
 

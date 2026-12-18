@@ -1,4 +1,4 @@
-# Bar chart, one series
+# Bar chart (ranking)
 
 Part of the skill `my-dashboard-style`. Load `SKILL.md` first.
 

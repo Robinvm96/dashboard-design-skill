@@ -23,6 +23,16 @@ th { font: var(--t-label); color: var(--c-text-muted); text-transform: uppercase
 td { font: var(--t-table-num); color: var(--c-text); font-variant-numeric: tabular-nums; }
 ```
 
+## Settings in this style
+
+Chosen in the Style Builder. Follow them unless the request asks for something else.
+
+- Row height: compact rows (cell padding `calc(var(--u)*1)` vertical).
+- Row separators: hairlines between rows.
+- Header: header as small muted labels.
+- Variance column: variance as colored text with sign.
+- Total row: a total row at the bottom, bold, with a 2px line above.
+
 ## Rules
 
 - Text left, numbers right, because digits must line up.

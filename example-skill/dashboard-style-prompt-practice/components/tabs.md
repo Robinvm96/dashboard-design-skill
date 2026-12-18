@@ -20,6 +20,15 @@ Two to five views of the same data (overview, regions, products). Not for steps 
 .tabs [aria-selected=true] { color: var(--c-text); box-shadow: inset 0 -2px var(--c-accent); }
 ```
 
+## Settings in this style
+
+Chosen in the Style Builder. Follow them unless the request asks for something else.
+
+- Style: underlined text.
+- Width: tabs as wide as their text.
+- Size: normal size (15px, 44px high).
+- Counts in tabs: no counts.
+
 ## Rules
 
 - Form: text with an underline in `--c-accent`.

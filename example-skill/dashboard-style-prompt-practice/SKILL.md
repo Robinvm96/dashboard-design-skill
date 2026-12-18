@@ -22,9 +22,9 @@ Made with the [Dashboard Style Builder](https://github.com/Robinvm96/dashboard-d
 |---|---|
 | `charts/echarts.md` | any chart (setup, base options, tooltip, redraw) |
 | `charts/colors.md` | any chart, a KPI with a change, or a color scale |
-| `charts/bar-single.md` | bars with one series: ranking, comparison of groups |
-| `charts/line-two-series.md` | a trend with two series, e.g. current year vs. previous year |
-| `charts/bar-py-cy.md` | monthly bars, current year vs. previous year |
+| `charts/bar-ranking.md` | bars with one series: ranking, comparison of groups |
+| `charts/line.md` | a trend over time, with or without a comparison line |
+| `charts/bar-comparison.md` | monthly bars next to the previous year or the plan |
 | `charts/waterfall.md` | a bridge from total to total, e.g. plan to actual |
 | `components/kpi.md` | KPI tiles |
 | `components/delta.md` | any change vs. previous year, plan or previous month |

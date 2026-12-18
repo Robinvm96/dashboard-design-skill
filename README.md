@@ -22,10 +22,11 @@ This repo gives you everything to build your own:
 
 1. **Open the builder.** Download [`builder/index.html`](builder/index.html) and open it in your browser, or use the hosted version if GitHub Pages is switched on for this repo (`https://<user>.github.io/dashboard-design-skill/builder/`). It needs no install; fonts load from Google Fonts.
 2. **Pick a style.** Start from one of the seven presets on the left.
-3. **Make it yours.** Colors for light and dark, fonts, sizes, spacing, chart rules, number and date format, logo. Switch the preview between *Dashboard* and *Components*, light and dark, desktop and phone.
-4. **Export.** Give the skill a name and click **Download skill as ZIP**.
-5. **Upload it to Claude.** In claude.ai go to *Settings → Capabilities → Skills*, upload the ZIP and switch it on.
-6. **Test it.** Open a new chat and ask for a dashboard, for example with the CSV and prompt from [`before-after/`](before-after/). Claude should load the skill by itself; the chat shows when it does.
+3. **Make it yours.** Colors for light and dark, fonts, text roles (title, KPI value, labels, chart values …), spacing, number and date format, logo. Switch the preview between light and dark, desktop and phone.
+4. **Tune the components.** Open the *Components* tab, pick a part under *Show* (KPI tile, bar chart, line, waterfall, table, filters, tabs) and decide how it should look. The defaults are fine if you want to skip this.
+5. **Export.** Give the skill a name and click **Download skill as ZIP**.
+6. **Upload it to Claude.** In claude.ai go to *Settings → Capabilities → Skills*, upload the ZIP and switch it on.
+7. **Test it.** Open a new chat and ask for a dashboard, for example with the CSV and prompt from [`before-after/`](before-after/). Claude should load the skill by itself; the chat shows when it does.
 
 Not sure what to choose? Go through the [questionnaire](guide/questionnaire.md) first.
 
@@ -36,12 +37,12 @@ dashboard-style-prompt-practice/
   SKILL.md                 core: precedence, tokens, fonts, layout, required texts, principles, checklist
   charts/echarts.md        chart basics (ECharts)
   charts/colors.md         color rules for charts and KPIs
-  charts/bar-single.md     bar chart, one series
-  charts/bar-py-cy.md      bars, year vs. previous year
-  charts/line-two-series.md
+  charts/bar-ranking.md    bar chart for rankings
+  charts/bar-comparison.md bars vs. previous year or plan
+  charts/line.md           line chart
   charts/waterfall.md
   components/kpi.md        KPI tile
-  components/delta.md      comparison value (+2.8% vs. prev. year)
+  components/delta.md      how changes are written (+2.8% vs. prev. year)
   components/tables.md
   components/forms.md      filters and buttons
   components/tabs.md
@@ -55,6 +56,12 @@ dashboard-style-prompt-practice/
 - **Sample data only.** Every number in this repo is made up and marked as such.
 - **The example brand is an example.** “Prompt & Practice” and its colors are the author's own style, included only to show what a finished skill looks like. Build your own style rather than reusing it.
 - The ZIP download works when you open the builder as a local file or on GitHub Pages. Inside a Claude artifact shared outside your organization, downloads may be blocked; copy the files from the list under the download button instead.
+
+## Roadmap
+
+- “After” runs with the skill in [`before-after/`](before-after/) (coming soon)
+- A map component (regions on a map)
+- More presets
 
 ## More like this
 

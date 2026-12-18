@@ -22,6 +22,16 @@ chart.setOption({ ...base(), xAxis: { type: 'category', data: steps.map(s => s[0
         return s[2] ? fmt.format(s[1]) : (s[1] >= 0 ? '▲ +' : '▼ −') + fmt.format(Math.abs(s[1])); } } }] });
 ```
 
+## Settings in this style
+
+Chosen in the Style Builder. Follow them unless the request asks for something else.
+
+- Bridge: from plan to actual.
+- Steps: steps in their business order.
+- Axis: the axis is zoomed to the range of the totals, and the subtitle says it does not start at 0.
+- Total bars: total bars filled in `--c-accent`.
+- Connector lines: dashed connector lines between steps.
+
 ## Rules
 
 - Totals in `--c-accent`, growth `--c-good`, decline `--c-bad`, because the totals are the anchors.

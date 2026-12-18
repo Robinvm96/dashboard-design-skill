@@ -130,6 +130,22 @@ textarea{width:100%;min-height:80px;font:12px ui-monospace,monospace;border:1px 
 .pv .bbgrid.one .kpi{max-width:420px!important}.pv .bbgrid.one .bb{padding:calc(var(--u)*6)}
 .pv[data-hl=title] h2,.pv[data-hl=kpi] .kpi .v,.pv[data-hl=label] .lbl,.pv[data-hl=label] .card h3,.pv[data-hl=label] th,.pv[data-hl=label] .kpi .l,.pv[data-hl=cval] .br .n,.pv[data-hl=tnum] td:not(:first-child),.pv[data-hl=body] .sub{outline:2px dashed #e8795a;outline-offset:2px}
 .pv[data-hl=cval] svg text.vl,.pv[data-hl=axis] svg text:not(.vl){paint-order:stroke;stroke:#e8795a66;stroke-width:5px}
+.pv .bars .br .t{height:var(--bh,calc(var(--u)*7))}.pv .bars.above .br{grid-template-columns:minmax(0,1fr)}.pv .bars.above .br>span{margin-bottom:-4px}
+.pv .br .ni{position:absolute;right:6px;top:50%;transform:translateY(-50%);font:var(--tr-cval-w) var(--tr-cval-s) var(--tr-cval-f);color:var(--c-onp);white-space:nowrap}.pv .br .f{position:relative}.pv .br:not(.hl) .ni{color:var(--c-t1)}
+.pv .br .avg{position:absolute;top:-3px;bottom:-3px;border-left:1.5px dashed var(--c-t2)}
+.pv svg .vb{fill:var(--c-grey)}.pv svg .vb.hl,.pv.hov svg .vb:hover{fill:var(--c-p)}
+.pv .tbw{overflow-x:auto}.pv .tb.d-compact td,.pv .tb.d-compact th{padding:calc(var(--u)*1) calc(var(--u)*2)}.pv .tb.d-relaxed td,.pv .tb.d-relaxed th{padding:calc(var(--u)*3) calc(var(--u)*2)}
+.pv .tb.l-zebra td,.pv .tb.l-none td{border-bottom:0}.pv .tb.l-zebra tbody tr:nth-child(odd){background:color-mix(in srgb,var(--c-t1) 5%,transparent)}
+.pv .tb.h-bold th{text-transform:none;letter-spacing:0;font-weight:700;color:var(--c-t1);font-size:var(--s-text)}.pv .tb.h-filled th{background:color-mix(in srgb,var(--c-t1) 8%,transparent);border-bottom:0}
+.pv .tb tfoot td{font-weight:700;border-top:2px solid var(--c-t1);border-bottom:0}
+.pv .vbar{display:inline-block;position:relative;width:60px;height:8px;margin-right:8px;vertical-align:middle;background:color-mix(in srgb,var(--c-t1) 6%,transparent);border-radius:2px}.pv .vbar i{position:absolute;top:0;bottom:0;border-radius:2px}
+.pv .flt.above{align-items:flex-end}.pv .flt .fg{display:grid;gap:4px}
+.pv .fchips{display:flex;flex-wrap:wrap;gap:6px}.pv .fchips button{font:15px var(--f-text);border:var(--bw) solid var(--c-line);background:var(--c-card);color:var(--c-t1);border-radius:999px;padding:0 14px;min-height:44px;cursor:pointer}.pv .fchips button[aria-pressed=true]{background:var(--c-p);color:var(--c-onp);border-color:var(--c-p)}
+.pv .flt.fs-36 select,.pv .flt.fs-36 button,.pv .flt.fs-36 .fchips button{min-height:36px}
+.pv .b1.bt-outline{background:none;color:var(--c-p)}.pv .b1.bt-text{background:none;border-color:transparent;color:var(--c-p);text-decoration:underline;text-underline-offset:3px}
+.pv .tabs.boxed{border-bottom:1px solid var(--c-line);gap:4px}.pv .tabs.boxed button{border:1px solid transparent;border-bottom:0;border-radius:var(--r) var(--r) 0 0;margin-bottom:-1px}.pv .tabs.boxed button[aria-selected=true]{border-color:var(--c-line);background:var(--c-card);color:var(--c-t1)}
+.pv .tabs.ta-stretch{display:flex}.pv .tabs.ta-stretch button{flex:1}.pv .tabs.tz-small button{font-size:13px;min-height:36px}.pv .tabs .cnt{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--c-t1) 10%,transparent);font-size:12px}
+.pv .fbig{padding:calc(var(--u)*4) 0}.pv .cust{margin-top:12px;min-height:36px!important}
 </style>
 </head>
 <body>
@@ -189,7 +205,7 @@ const G=[
  ['Text roles',()=>roleCtrls()],
  ['Sizes and labels',()=>rng('sTitle','Title',20,56,1,'px')+rng('sKpi','KPI value',20,48,1,'px')+rng('sText','Text',13,18,1,'px')+rng('sLabel','Label',10,14,1,'px')+rng('lh','Line height',1.2,1.8,.05,'')+chk('caps','Labels in capitals')+num('track','Label letter spacing (em)',0,.15,.01)],
  ['Layout',()=>sel('u','Spacing grid',[4,8],'px')+rng('r','Card corner radius',0,20,1,'px')+rng('rb','Bar corner radius',0,8,1,'px')+rng('bw','Border width',0,2,1,'px')+chk('shadow','Shadow instead of border only')+chk('cardTint','Slightly tinted cards (card color)')+chk('accLine','Short rule under the title')+rng('kline','KPI accent edge width',1,6,1,'px')+rng('maxw','Maximum width',960,1440,20,'px')],
- ['Charts',()=>sel('hl','Bar highlight',[['hover','Grey, accent on hover'],['max','Largest value in accent'],['all','All bars in accent']])+sel('values','Values on data points',[['all','On every point'],['last','Last point only'],['none','None, tooltip only']])+rng('lineW','Line width',1,4,.5,'px')+chk('points','Dots on the line')+chk('grid','Grid lines')+chk('pyDash','Previous year dashed')+chk('symbols','Good and bad with ▲▼')+'<p class="why">Tooltips are always on, and so is a legend from two series up.</p>'],
+ ['Charts',()=>sel('values','Values on data points',[['all','On every point'],['last','Last point only'],['none','None, tooltip only']])+rng('lineW','Line width',1,4,.5,'px')+chk('points','Dots on the line')+chk('grid','Grid lines')+chk('pyDash','Previous year dashed')+chk('symbols','Good and bad with ▲▼')+'<p class="why">Tooltips are always on, and so is a legend from two series up.</p>'],
  ['Numbers and dates',()=>sel('loc','Number format',[['en-US','1,234.5 (en-US)'],['en-GB','1,234.5 (en-GB)'],['de-DE','1.234,5 (de-DE)']])+sel('cur','Currency',['€','$','£'])+sel('unit','Large amounts in',[['K','Thousands'],['M','Millions']])+sel('dec','Decimals for percentages',[0,1,2])+sel('date','Date format',['MMM D, YYYY','D MMM YYYY','MM/DD/YYYY','DD.MM.YYYY','YYYY-MM-DD'])],
  ['Animation',()=>chk('anim','Build charts on load')+rng('animMs','Duration',300,1500,100,' ms')+'<div class="bar2"><button class="btn gh" type="button" id="replay">Play animation</button></div><p class="why">Lines draw from left to right, bars grow from the axis. Only once on load, never when filtering. Anyone who has “Reduce motion” turned on in their system sees no animation.</p>'],
  ['Page layout and logo',()=>`<label class="row"><span>Brand name</span><input type="text" data-k="brand" value="${esc(S.brand)}"></label><label class="row"><span>Logo (PNG, SVG)</span><input type="file" id="logo" accept="image/png,image/svg+xml,image/jpeg,image/webp"></label>${S.logo?'<div class="bar2"><button class="btn gh" type="button" id="nologo">Remove logo</button></div>':''}`+chk('banner','Sample data banner')+chk('filter','Filter row')+chk('footer','Footer with source and definitions')]
@@ -286,59 +302,75 @@ function apply(){
  S._preset=cur;
 }
 function draw(){
- const pv=$('pv'),r0=pv.querySelector('#reg')?.value||'',rs=r0?[r0]:regs;
+ const pv=$('pv'),r0=REG,rs=r0?[r0]:regs;
  const c=sum(rs,'2026'),p=sum(rs,'2025'),C=tot(c),P=tot(p);
  const ar=v=>`<span class="${v>=0?'up':'dn'}">${S.symbols?(v>=0?'▲ ':'▼ '):''}${pct(v)}</span>`,d=(a,b)=>(a/b-1)*100;
  const brand=S.logo?`<img src="${S.logo}" alt="${esc(S.brand)}">`:`<span class="wm">${esc(S.brand).replace(/&amp;/g,'<span style="color:var(--c-acc2)">&amp;</span>')}</span>`;
- const rt=regs.map(k=>[k,tot(sum([k],'2026')),tot(sum([k],'2025'))]).sort((a,b)=>b[1][0]-a[1][0]),mx=rt[0][1][0];
+ const rt=barRows(),LD=cmpSeries('line',rs);
  pv.innerHTML=`<div class="in">
  <div class="brand">${brand}</div>
  <div class="hd"><div><h2 class="${S.accLine?'acc':''}">Revenue 2026</h2><p class="sub">Revenue January to November 2026 for ${r0?'region '+esc(r0):'all regions'}, compared with plan and previous year. December is not in yet.</p></div><div class="meta">Data as of ${dt()}<br>Source: sales-sample-data.csv</div></div>
  ${S.banner?'<div class="ban"><b>Demo</b>Sample data: all numbers are made up.</div>':''}
- ${S.filter?`<div class="flt"><label class="lbl" for="reg">Region</label><select id="reg"><option value="">All regions</option>${regs.map(x=>`<option${x===r0?' selected':''}>${x}</option>`).join('')}</select></div>`:''}
+ ${S.filter?filterHtml('reg',r0,true):''}
  ${kpiRow(rs)}
  <div class="grid c2">
-  <div class="card"><h3>Revenue by region</h3><p class="hint">Jan to Nov 2026, in ${unitLabel()}</p><div class="bars">${rt.map(([k,v],i)=>`<div class="br${S.hl==='all'||(S.hl==='max'&&i===0)?' hl':''}" tabindex="0" data-k="${k}"><span>${k}</span><div class="t"><div class="f" style="width:${v[0]/mx*76}%"></div>${S.values==='none'?'':`<span class="n" style="left:${v[0]/mx*76}%">${axis(v[0])}</span>`}</div></div>`).join('')}</div></div>
-  <div class="card"><h3>Monthly revenue, 2026 vs. 2025</h3><div class="leg"><span><i style="background:var(--c-p)"></i>2026</span><span><i style="background:var(--c-py)"></i>2025</span></div><svg id="ln" role="img" aria-label="Monthly revenue 2026 vs. 2025"></svg></div>
+  <div class="card"><h3>Revenue by region</h3><p class="hint">Jan to Nov 2026, in ${unitLabel()}</p>${barsHtml()}</div>
+  <div class="card"><h3>Monthly revenue, 2026${LD.cmp?' vs. '+LD.name:''}</h3>${legend(LD.cmp?LD.name:'','var(--c-py)').replace('<svg','')}<svg id="ln" role="img" aria-label="Monthly revenue"></svg></div>
  </div>
- <div class="card"><h3>Actual vs. plan by region</h3><table><thead><tr><th>Region</th><th>Actual</th><th>Plan</th><th>Variance</th></tr></thead><tbody>${rt.map(([k,v])=>`<tr><td>${k}</td><td>${axis(v[0])}</td><td>${axis(v[1])}</td><td>${ar(d(v[0],v[1]))}</td></tr>`).join('')}</tbody></table></div>
+ <div class="card"><h3>Actual vs. plan by region</h3>${tableHtml()}</div>
  ${S.footer?`<div class="ft"><span>Source: sales-sample-data.csv, made-up data · As of ${dt()}</span><span>Plan attainment = actual revenue divided by planned revenue for the selected period. Previous year = the same months in 2025. Amounts in ${unitLabel()}.</span></div>`:''}
  </div>`;
- pv.querySelector('#reg')?.addEventListener('change',draw);
+ pv.querySelector('#reg')?.addEventListener('change',e=>{REG=e.target.value;draw()});pv.querySelectorAll('.fchips button').forEach(b=>b.onclick=()=>{REG=b.dataset.reg;draw()});if($('vbar'))vbarSvg($('vbar'));
  pv.querySelectorAll('.br').forEach(b=>{const x=rt.find(q=>q[0]===b.dataset.k);b.onmousemove=e=>showTip(e,`<b>${x[0]}</b><br>2026: ${big(x[1][0])}<br>Plan: ${big(x[1][1])}<br>2025: ${big(x[2][0])}`);b.onmouseleave=hideTip});
- line(c.map(m=>m[0]),p.map(m=>m[0]));
+ line(LD.cy,LD.cmp);
 }
 function line(cy,py,s=$('pv').querySelector('#ln')){
- const W=s.clientWidth||600,H=260,L=44,R=14,T=26,B=24;
- const mx=Math.ceil(Math.max(...cy,...py)/1e5)*1e5,x=i=>L+i*(W-L-R)/10,y=v=>T+(H-T-B)*(1-v/mx),step=W<520?2:1;
+ const W=s.clientWidth||600,H=260,L=44,R=14,T=26,B=24,vm=vmode('line'),sm=cs('line','curve')==='smooth';
+ const mx=Math.ceil(Math.max(...cy,...(py||[]))/1e5)*1e5,x=i=>L+i*(W-L-R)/10,y=v=>T+(H-T-B)*(1-v/mx),step=W<520?2:1;
  let g='';for(let i=0;i<=4;i++){const v=mx*i/4;if(S.grid)g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/>`;g+=`<text x="${L-6}" y="${y(v)+4}" text-anchor="end">${axis(v)}</text>`}
  M.forEach((m,i)=>{if(i%step===0||i===10)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${m}</text>`});
- const pl=a=>a.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
- g+=`<polyline class="ln py" pathLength="1" points="${pl(py)}" fill="none" stroke="var(--c-py)" stroke-width="${Math.max(1.5,S.lineW-.5)}"${S.pyDash?' stroke-dasharray="5 4"':''}/><polyline class="ln" pathLength="1" points="${pl(cy)}" fill="none" stroke="var(--c-p)" stroke-width="${S.lineW}" stroke-linejoin="round"/>`;
- cy.forEach((v,i)=>{if(S.points)g+=`<circle class="pt" cx="${x(i)}" cy="${y(v)}" r="${S.lineW+1.2}" fill="var(--c-p)"/>`;if(S.values==='all'&&(i%step===0||i===10)||S.values==='last'&&i===10)g+=`<text class="vl" x="${x(i)}" y="${y(v)-10}" text-anchor="middle">${axis(v)}</text>`});
+ const pts=a=>a.map((v,i)=>[x(i),y(v)]);
+ const path=a=>{const p=pts(a);if(!sm)return 'M'+p.map(q=>q.join(',')).join(' L');let d=`M${p[0]}`;for(let i=0;i<p.length-1;i++){const p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;d+=` C${p1[0]+(p2[0]-p0[0])/6},${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6},${p2[1]-(p3[1]-p1[1])/6} ${p2[0]},${p2[1]}`}return d};
+ if(cs('line','area')==='1')g+=`<path d="${path(cy)} L${x(10)},${y(0)} L${x(0)},${y(0)} Z" fill="var(--c-p)" fill-opacity=".12" stroke="none"/>`;
+ if(py)g+=`<path class="ln py" pathLength="1" d="${path(py)}" fill="none" stroke="var(--c-py)" stroke-width="${Math.max(1.5,S.lineW-.5)}"${S.pyDash?' stroke-dasharray="5 4"':''}/>`;
+ g+=`<path class="ln" pathLength="1" d="${path(cy)}" fill="none" stroke="var(--c-p)" stroke-width="${S.lineW}" stroke-linejoin="round"/>`;
+ cy.forEach((v,i)=>{if(S.points)g+=`<circle class="pt" cx="${x(i)}" cy="${y(v)}" r="${S.lineW+1.2}" fill="var(--c-p)"/>`;if(vm==='all'&&(i%step===0||i===10)||vm==='last'&&i===10)g+=`<text class="vl" x="${x(i)}" y="${y(v)-10}" text-anchor="middle">${axis(v)}</text>`});
  g+=`<line id="cr" y1="${T}" y2="${H-B}" stroke="var(--c-t2)" stroke-dasharray="2 3" visibility="hidden"/><rect id="hit" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/>`;
  s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=g;
- const cr=s.querySelector('#cr'),hit=s.querySelector('#hit');
- hit.onmousemove=e=>{const b=s.getBoundingClientRect(),i=Math.max(0,Math.min(10,Math.round((e.clientX-b.left-L)/((W-L-R)/10))));cr.setAttribute('x1',x(i));cr.setAttribute('x2',x(i));cr.setAttribute('visibility','visible');showTip(e,`<b>${M[i]}</b><br>2026: ${big(cy[i])}<br>2025: ${big(py[i])}<br>Change: ${pct((cy[i]/py[i]-1)*100)}`)};
+ const cr=s.querySelector('#cr'),hit=s.querySelector('#hit'),nm=cs('line','cmp')==='plan'?'Plan':'2025';
+ hit.onmousemove=e=>{const b=s.getBoundingClientRect(),i=Math.max(0,Math.min(10,Math.round((e.clientX-b.left-L)/((W-L-R)/10))));cr.setAttribute('x1',x(i));cr.setAttribute('x2',x(i));cr.setAttribute('visibility','visible');showTip(e,`<b>${M[i]}</b><br>2026: ${big(cy[i])}`+(py?`<br>${nm}: ${big(py[i])}<br>Change: ${pct((cy[i]/py[i]-1)*100)}`:''))};
  hit.onmouseleave=()=>{hideTip();cr.setAttribute('visibility','hidden')};
 }
 const lineRO=new ResizeObserver(()=>line_redraw());function line_redraw(){tab==='dash'?($('pv').querySelector('#ln')&&draw()):drawB()}
 lineRO.observe($('wrap'));
 
 // ---------- Components ----------
-let tab='dash',focus='';
-const BV={delta:[['text','Text'],['badge','Badge']],bcy:[['grouped','Side by side'],['marker','Previous year as marker']],tabs:[['underline','Underlined'],['pill','Segments']]};
+let tab='dash',focus='kpi',REG='';
+const CSET={
+ bar:[['orient','Direction',[['h','Horizontal bars'],['v','Vertical columns']]],['sort','Order',[['desc','Largest first'],['asc','Smallest first'],['none','Original order']]],['labels','Values',[['auto','Follow the Charts group'],['end','At the end of the bar'],['inside','Inside the bar'],['none','None, tooltip only']]],['thick','Bar thickness',[['thin','Thin'],['medium','Medium'],['thick','Thick']]],['hl','Highlight',[['hover','Grey, accent on hover'],['max','Largest value in accent'],['all','All bars in accent']],'S'],['avg','Average line',[['0','No'],['1','Yes, dashed']]],['names','Category names',[['left','Left of the bar'],['above','Above the bar']]]],
+ bcy:[['cmp','Compare with',[['py','Previous year'],['plan','Plan']]],['form','Comparison shown as',[['grouped','Second bar side by side'],['marker','Marker line on the bar'],['overlap','Wide bar behind']]],['labels','Values',[['auto','Follow the Charts group'],['top','On every bar'],['none','None, tooltip only']]],['gap','Space between months',[['narrow','Narrow'],['normal','Normal'],['wide','Wide']]]],
+ line:[['cmp','Compare with',[['py','Previous year'],['plan','Plan'],['none','Nothing, one line']]],['curve','Line shape',[['straight','Straight segments'],['smooth','Smooth curve']]],['area','Area under the line',[['0','No'],['1','Light fill']]],['points','Dots on the line',[['1','Yes'],['0','No']],'Sb'],['pyDash','Comparison line',[['0','Solid'],['1','Dashed']],'Sb'],['lineW','Line width',[['1.5','1.5px'],['2','2px'],['2.5','2.5px'],['3','3px'],['4','4px']],'Sn'],['labels','Values',[['auto','Follow the Charts group'],['all','On every point'],['last','Last point only'],['none','None, tooltip only']]]],
+ wf:[['bridge','Bridge',[['plan','Plan to actual'],['py','Previous year to this year']]],['order','Steps',[['fixed','Fixed order (by region)'],['size','Sorted by size']]],['axis','Axis',[['zoom','Zoomed, with a note'],['zero','Starts at 0']]],['totals','Total bars',[['fill','Filled'],['outline','Outlined']]],['conn','Connector lines',[['1','Yes'],['0','No']]]],
+ table:[['density','Row height',[['compact','Compact'],['normal','Normal'],['relaxed','Relaxed']]],['lines','Row separators',[['hair','Hairlines'],['zebra','Zebra stripes'],['none','None']]],['head','Header',[['muted','Small muted labels'],['bold','Bold text'],['filled','Filled header row']]],['var','Variance column',[['text','Colored text'],['bar','Text with a small bar']]],['total','Total row',[['1','Yes'],['0','No']]]],
+ forms:[['ctl','Filter control',[['select','Dropdown'],['chips','Chips (one click per option)']]],['labelpos','Filter label',[['left','Left of the control'],['above','Above the control'],['none','Hidden (placeholder text)']]],['btn','Main button',[['filled','Filled'],['outline','Outlined'],['text','Text only']]],['reset','Reset button',[['1','Yes'],['0','No']]],['size','Control height',[['44','44px (recommended for touch)'],['36','36px (compact)']]]],
+ tabs:[['form','Style',[['underline','Underlined'],['pill','Segments'],['boxed','Classic tabs']]],['align','Width',[['left','Fit the text'],['stretch','Fill the width']]],['size','Size',[['normal','Normal'],['small','Small']]],['count','Counts in tabs',[['0','No'],['1','Yes, e.g. “Regions 4”']]]]
+};
+function cs(key,set){const d=CSET[key].find(x=>x[0]===set);if(d[3]==='S'||d[3]==='Sb'||d[3]==='Sn'){const v=S[set];return d[3]==='Sb'?(v?'1':'0'):String(v)}S.cs=S.cs||{};const o=S.cs[key]||{};if(o[set]!=null)return o[set];if(key==='bcy'&&set==='form'&&S.cmp?.bcy)return S.cmp.bcy;if(key==='tabs'&&set==='form'&&S.cmp?.tabs)return S.cmp.tabs;return d[2][0][0]}
+function setCs(key,set,v){const d=CSET[key].find(x=>x[0]===set);if(d[3]==='S')S[set]=v;else if(d[3]==='Sb')S[set]=v==='1';else if(d[3]==='Sn')S[set]=+v;else{S.cs=S.cs||{};S.cs[key]={...(S.cs[key]||{}),[set]:v}}}
+function csLabel(key,set){const d=CSET[key].find(x=>x[0]===set);return (d[2].find(o=>o[0]===cs(key,set))||d[2][0])[1]}
+function lookHtml(key){return `<div class="kset">${CSET[key].map(([s,n,o])=>`<label><span class="lbl">${n}</span><select data-cs="${key}" data-set="${s}">${o.map(([v,t])=>`<option value="${v}"${cs(key,s)===v?' selected':''}>${t}</option>`).join('')}</select></label>`).join('')}</div>`}
+const vmode=k=>{const l=cs(k,'labels');return l==='auto'?S.values:l==='top'||l==='end'||l==='inside'?'all':l};
+const BV={delta:[['text','Text'],['badge','Badge']]};
 const BB=[
  ['kpi','KPI tile','components/kpi.md','One important number with context. Two to four at the top of the page.'],
- ['delta','Comparison value','components/delta.md','Change vs. previous year or plan, written the same way everywhere.'],
- ['bar','Single bar chart','charts/bar-single.md','Ranking or comparison of groups, one series.'],
- ['bcy','Bars, year vs. previous year','charts/bar-py-cy.md','Monthly values of the current year next to the previous year.'],
- ['line','Line, two series','charts/line-two-series.md','Trend over time with a comparison series.'],
+ ['bar','Bar chart (ranking)','charts/bar-ranking.md','Compare groups and show which is largest, e.g. revenue by region.'],
+ ['bcy','Bars vs. comparison','charts/bar-comparison.md','Monthly values next to the previous year or the plan.'],
+ ['line','Line chart','charts/line.md','A trend over time, with or without a comparison line.'],
  ['wf','Waterfall','charts/waterfall.md','Bridge from one total to another, e.g. plan to actual.'],
  ['table','Table','components/tables.md','Detail values to look things up.'],
- ['forms','Filters and buttons','components/forms.md','Dropdowns, buttons, checkboxes with all states.'],
+ ['forms','Filters and buttons','components/forms.md','How readers narrow down the page, and the buttons around it.'],
  ['tabs','Tabs','components/tabs.md','Two to five views on the same page.']
-];
+]
 function cmp(k){S.cmp=S.cmp||{};return S.cmp[k]||(BV[k]?BV[k][0][0]:'')}
 function spark(a){const W=320,H=48,mx=Math.max(...a),mn=Math.min(...a),x=i=>i*W/(a.length-1),y=v=>H-3-(v-mn)/(mx-mn||1)*(H-6);return `<svg class="spk" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline class="ln" pathLength="1" points="${a.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="var(--c-p)" stroke-width="2"/><circle class="pt" cx="${x(a.length-1)}" cy="${y(a[a.length-1])}" r="3" fill="var(--c-p)"/></svg>`}
 function metrics(rs){
@@ -376,52 +408,78 @@ function kpiHtml(){
  const sets=`<div class="kset">${KSET.map(([key,n,o])=>`<label><span class="lbl">${n}</span><select data-kk="${key}">${o.map(([v,t])=>`<option value="${v}"${String(k[key])===v?' selected':''}>${t}</option>`).join('')}</select></label>`).join('')}<label><span class="lbl">Comparison style</span><select data-kk="dstyle">${BV.delta.map(([v,t])=>`<option value="${v}"${cmp('delta')===v?' selected':''}>${t}</option>`).join('')}</select></label></div>`;
  return `<p class="hint">What the tile shows. Click to add or remove parts; the label and the value are always there.</p>${chips}<div class="kbig">${kpiTile(m[0],1)}</div><h3 style="margin-top:24px">Look</h3>${sets}<h3 style="margin-top:24px">On the dashboard</h3><p class="hint">The same settings in a row of four tiles.</p>${kpiRow(regs)}`;
 }
-function bcySvg(svg){
- const c=sum(regs,'2026').map(m=>m[0]),p=sum(regs,'2025').map(m=>m[0]),W=svg.clientWidth||600,H=240,L=44,R=8,T=20,B=24,mx=Math.ceil(Math.max(...c,...p)/1e5)*1e5,y=v=>T+(H-T-B)*(1-v/mx),bw=(W-L-R)/11,mk=cmp('bcy')==='marker';
+function cmpSeries(key,rs){const c=sum(rs,'2026'),p=sum(rs,'2025'),w=cs(key,'cmp');return {cy:c.map(m=>m[0]),cmp:w==='none'?null:w==='plan'?c.map(m=>m[1]):p.map(m=>m[0]),name:w==='plan'?'Plan':'2025'}}
+function legend(name,col){return `<div class="leg"><span><i style="background:var(--c-p)"></i>2026</span>${name?`<span><i style="background:${col}"></i>${name}</span>`:''}</div>`}
+function bcySvg(svg,rs=regs){
+ const D=cmpSeries('bcy',rs),c=D.cy,p=D.cmp,form=cs('bcy','form'),vm=vmode('bcy'),W=svg.clientWidth||600,H=240,L=44,R=8,T=20,B=24,mx=Math.ceil(Math.max(...c,...p)/1e5)*1e5,y=v=>T+(H-T-B)*(1-v/mx),bw=(W-L-R)/11,gp={narrow:.08,normal:.14,wide:.24}[cs('bcy','gap')];
  let g='';for(let i=0;i<=4;i++){const v=mx*i/4;if(S.grid)g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/>`;g+=`<text x="${L-6}" y="${y(v)+4}" text-anchor="end">${axis(v)}</text>`}
  const step=W<520?2:1;
- M.forEach((m,i)=>{const x0=L+i*bw;if(i%step===0||i===10)g+=`<text x="${x0+bw/2}" y="${H-6}" text-anchor="middle">${m}</text>`;
-  if(mk){g+=`<rect class="gb" x="${x0+bw*.2}" y="${y(c[i])}" width="${bw*.6}" height="${y(0)-y(c[i])}" fill="var(--c-p)" rx="${S.rb}"/><line x1="${x0+bw*.1}" x2="${x0+bw*.9}" y1="${y(p[i])}" y2="${y(p[i])}" stroke="var(--c-t2)" stroke-width="3"/>`}
-  else{g+=`<rect class="gb" x="${x0+bw*.12}" y="${y(p[i])}" width="${bw*.36}" height="${y(0)-y(p[i])}" fill="var(--c-py)" rx="${S.rb}"/><rect class="gb" x="${x0+bw*.52}" y="${y(c[i])}" width="${bw*.36}" height="${y(0)-y(c[i])}" fill="var(--c-p)" rx="${S.rb}"/>`}
-  if(S.values==='all'&&(i%step===0||i===10)||S.values==='last'&&i===10)g+=`<text class="vl" x="${x0+(mk?bw/2:bw*.7)}" y="${y(Math.max(c[i],mk?p[i]:0))-6}" text-anchor="middle">${axis(c[i])}</text>`});
+ M.forEach((m,i)=>{const x0=L+i*bw,iw=bw*(1-2*gp),a=x0+bw*gp;if(i%step===0||i===10)g+=`<text x="${x0+bw/2}" y="${H-6}" text-anchor="middle">${m}</text>`;
+  if(form==='marker'){g+=`<rect class="gb" x="${a+iw*.1}" y="${y(c[i])}" width="${iw*.8}" height="${y(0)-y(c[i])}" fill="var(--c-p)" rx="${S.rb}"/><line x1="${a}" x2="${a+iw}" y1="${y(p[i])}" y2="${y(p[i])}" stroke="var(--c-t2)" stroke-width="3"/>`}
+  else if(form==='overlap'){g+=`<rect class="gb" x="${a}" y="${y(p[i])}" width="${iw}" height="${y(0)-y(p[i])}" fill="var(--c-py)" rx="${S.rb}"/><rect class="gb" x="${a+iw*.25}" y="${y(c[i])}" width="${iw*.5}" height="${y(0)-y(c[i])}" fill="var(--c-p)" rx="${S.rb}"/>`}
+  else{g+=`<rect class="gb" x="${a}" y="${y(p[i])}" width="${iw*.48}" height="${y(0)-y(p[i])}" fill="var(--c-py)" rx="${S.rb}"/><rect class="gb" x="${a+iw*.52}" y="${y(c[i])}" width="${iw*.48}" height="${y(0)-y(c[i])}" fill="var(--c-p)" rx="${S.rb}"/>`}
+  if(vm==='all'&&(i%step===0||i===10)||vm==='last'&&i===10)g+=`<text class="vl" x="${form==='grouped'?a+iw*.76:x0+bw/2}" y="${y(Math.max(c[i],form==='grouped'?0:p[i]))-6}" text-anchor="middle">${axis(c[i])}</text>`});
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
 }
+function bcyHtml(){const n=cs('bcy','cmp')==='plan'?'Plan':'2025';return legend(n,cs('bcy','form')==='marker'?'var(--c-t2)':'var(--c-py)')+`<svg id="bcy-svg" role="img" aria-label="Monthly revenue 2026 vs. ${n}, bars"></svg>`}
 function wfSvg(svg){
- const rows=regs.map(k=>{const t=tot(sum([k],'2026'));return [k,t[0]-t[1]]}),P=tot(sum(regs,'2026')),steps=[['Plan',P[1],'t'],...rows.map(([k,v])=>[k,v,'d']),['Actual',P[0],'t']];
- const W=svg.clientWidth||600,H=240,L=12,R=8,T=24,B=24,lo=Math.floor(Math.min(P[0],P[1])*.96/1e5)*1e5,hi=Math.max(P[0],P[1])*1.01,y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo)),bw=(W-L-R)/steps.length;
- let g=`<text x="${L}" y="12" style="font-size:10px">Axis starts at ${axis(lo)} (${unitLabel()}), not at 0</text>`,run=0,prev=null;
+ const br=cs('wf','bridge'),cur=tot(sum(regs,'2026')),prv=tot(sum(regs,'2025'));
+ let rows=regs.map(k=>{const t=tot(sum([k],'2026')),q=tot(sum([k],'2025'));return [k,br==='py'?t[0]-q[0]:t[0]-t[1]]});
+ if(cs('wf','order')==='size')rows.sort((a,b)=>b[1]-a[1]);
+ const st=br==='py'?prv[0]:cur[1],steps=[[br==='py'?'2025':'Plan',st,'t'],...rows.map(([k,v])=>[k,v,'d']),[br==='py'?'2026':'Actual',cur[0],'t']];
+ const W=svg.clientWidth||600,H=240,L=12,R=8,T=24,B=24,zero=cs('wf','axis')==='zero',lo=zero?0:Math.floor(Math.min(st,cur[0])*.96/1e5)*1e5,hi=Math.max(st,cur[0],...steps.map(s=>s[1]))*1.02,y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo)),bw=(W-L-R)/steps.length;
+ let g=zero?'':`<text x="${L}" y="12" style="font-size:10px">Axis starts at ${axis(lo)} (${unitLabel()}), not at 0</text>`,run=0,prev=null;
  steps.forEach(([n,v,t],i)=>{const x0=L+i*bw+bw*.15,w=bw*.7;let a,b,col,lab;
   if(t==='t'){a=lo;b=v;run=v;col='var(--c-p)';lab=axis(v)}else{a=run;b=run+v;run=b;col=v>=0?'var(--c-good)':'var(--c-bad)';lab=(v>=0?'+':'−')+axis(Math.abs(v))}
-  const top=y(Math.max(a,b)),h=Math.max(2,Math.abs(y(a)-y(b)));
-  if(prev!==null)g+=`<line x1="${x0-bw*.3}" x2="${x0}" y1="${y(prev)}" y2="${y(prev)}" stroke="var(--c-t2)" stroke-dasharray="2 2"/>`;
-  g+=`<rect class="gb" x="${x0}" y="${top}" width="${w}" height="${h}" fill="${col}" rx="${S.rb}"/><text class="vl" x="${x0+w/2}" y="${top-6}" text-anchor="middle">${S.symbols&&t==='d'?(v>=0?'▲ ':'▼ '):''}${lab}</text><text x="${x0+w/2}" y="${H-6}" text-anchor="middle">${n}</text>`;prev=run});
+  const top=y(Math.max(a,b)),h=Math.max(2,Math.abs(y(a)-y(b))),ol=t==='t'&&cs('wf','totals')==='outline';
+  if(prev!==null&&cs('wf','conn')==='1')g+=`<line x1="${x0-bw*.3}" x2="${x0}" y1="${y(prev)}" y2="${y(prev)}" stroke="var(--c-t2)" stroke-dasharray="2 2"/>`;
+  g+=`<rect class="gb" x="${x0}" y="${top}" width="${w}" height="${h}" fill="${ol?'none':col}" stroke="${ol?col:'none'}" stroke-width="2" rx="${S.rb}"/><text class="vl" x="${x0+w/2}" y="${top-6}" text-anchor="middle">${S.symbols&&t==='d'?(v>=0?'▲ ':'▼ '):''}${lab}</text><text x="${x0+w/2}" y="${H-6}" text-anchor="middle">${n}</text>`;prev=run});
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
 }
-function barsHtml(){const rt=regs.map(k=>[k,tot(sum([k],'2026'))]).sort((a,b)=>b[1][0]-a[1][0]),mx=rt[0][1][0];return `<div class="bars">${rt.map(([k,v],i)=>`<div class="br${S.hl==='all'||(S.hl==='max'&&i===0)?' hl':''}" tabindex="0"><span>${k}</span><div class="t"><div class="f" style="width:${v[0]/mx*76}%"></div>${S.values==='none'?'':`<span class="n" style="left:${v[0]/mx*76}%">${axis(v[0])}</span>`}</div></div>`).join('')}</div>`}
-function tableHtml(){const rt=regs.map(k=>[k,tot(sum([k],'2026'))]).sort((a,b)=>b[1][0]-a[1][0]);return `<table><thead><tr><th>Region</th><th>Actual</th><th>Plan</th><th>Variance</th></tr></thead><tbody>${rt.map(([k,v])=>{const a=(v[0]/v[1]-1)*100;return `<tr><td>${k}</td><td>${axis(v[0])}</td><td>${axis(v[1])}</td><td>${deltaHtml(a,'')}</td></tr>`}).join('')}</tbody></table>`}
-function formsHtml(){return `<div class="flt" style="margin:0 0 12px"><label class="lbl" for="b-sel">Region</label><select id="b-sel"><option>All regions</option><option>North</option></select><button type="button" class="b1">Apply</button><button type="button" class="b2">Reset</button><button type="button" class="b1" disabled>Disabled</button></div><label class="chkb"><input type="checkbox" checked> active stores only</label><p class="hint" style="margin-top:8px">Step through with Tab: focus is always visible.</p>`}
-function tabsHtml(){const v=cmp('tabs');return `<div class="tabs ${v}" role="tablist">${['Overview','Regions','Products'].map((t,i)=>`<button type="button" role="tab" aria-selected="${i===0}">${t}</button>`).join('')}</div><p class="hint" style="margin-top:12px">Content of the “Overview” tab.</p>`}
+function barRows(){let rt=regs.map(k=>[k,tot(sum([k],'2026')),tot(sum([k],'2025'))]);const o=cs('bar','sort');if(o==='desc')rt.sort((a,b)=>b[1][0]-a[1][0]);if(o==='asc')rt.sort((a,b)=>a[1][0]-b[1][0]);return rt}
+function barsHtml(){
+ const rt=barRows(),mx=Math.max(...rt.map(r=>r[1][0])),lab=cs('bar','labels'),vm=lab==='auto'?(S.values==='none'?'none':'end'):lab,th={thin:4,medium:7,thick:10}[cs('bar','thick')],avg=rt.reduce((s,r)=>s+r[1][0],0)/rt.length;
+ if(cs('bar','orient')==='v')return `<svg id="vbar" role="img" aria-label="Revenue by region"></svg>`;
+ const isHl=(v)=>S.hl==='all'||(S.hl==='max'&&v===mx);
+ return `<div class="bars${cs('bar','names')==='above'?' above':''}" style="--bh:calc(var(--u)*${th})">${rt.map(([k,v])=>`<div class="br${isHl(v[0])?' hl':''}" tabindex="0" data-k="${k}"><span>${k}</span><div class="t"><div class="f" style="width:${v[0]/mx*76}%">${vm==='inside'?`<span class="ni">${axis(v[0])}</span>`:''}</div>${vm==='end'?`<span class="n" style="left:${v[0]/mx*76}%">${axis(v[0])}</span>`:''}${cs('bar','avg')==='1'?`<i class="avg" style="left:${avg/mx*76}%"></i>`:''}</div></div>`).join('')}</div>${cs('bar','avg')==='1'?`<p class="hint" style="margin:8px 0 0">Dashed line: average ${axis(avg)}</p>`:''}`;
+}
+function vbarSvg(svg){
+ const rt=barRows(),mx0=Math.max(...rt.map(r=>r[1][0])),W=svg.clientWidth||400,H=240,L=8,R=8,T=22,B=24,mx=mx0*1.08,y=v=>T+(H-T-B)*(1-v/mx),bw=(W-L-R)/rt.length,f={thin:.3,medium:.5,thick:.7}[cs('bar','thick')],lab=cs('bar','labels'),vm=lab==='auto'?(S.values==='none'?'none':'end'):lab,avg=rt.reduce((s,r)=>s+r[1][0],0)/rt.length;
+ let g='';rt.forEach(([k,v],i)=>{const w=bw*f,x0=L+i*bw+(bw-w)/2,hl=S.hl==='all'||(S.hl==='max'&&v[0]===mx0);
+  g+=`<rect class="gb vb${hl?' hl':''}" x="${x0}" y="${y(v[0])}" width="${w}" height="${y(0)-y(v[0])}" rx="${S.rb}"/><text x="${x0+w/2}" y="${H-6}" text-anchor="middle">${k}</text>`;
+  if(vm==='end')g+=`<text class="vl" x="${x0+w/2}" y="${y(v[0])-6}" text-anchor="middle">${axis(v[0])}</text>`;
+  if(vm==='inside')g+=`<text class="vl" x="${x0+w/2}" y="${y(v[0])+16}" text-anchor="middle" style="fill:var(--c-onp)">${axis(v[0])}</text>`});
+ if(cs('bar','avg')==='1')g+=`<line x1="${L}" x2="${W-R}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--c-t2)" stroke-dasharray="4 3"/>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+}
+function tableHtml(){
+ const rt=barRows().slice().sort((a,b)=>b[1][0]-a[1][0]),T=tot(sum(regs,'2026')),vv=cs('table','var'),cls=`tb d-${cs('table','density')} l-${cs('table','lines')} h-${cs('table','head')}`;
+ const vc=(a)=>vv==='bar'?`<span class="vbar"><i style="${a>=0?'left:50%':'right:50%'};width:${Math.min(Math.abs(a)*5,50)}%;background:var(--c-${a>=0?'good':'bad'})"></i></span>${deltaHtml(a,'')}`:deltaHtml(a,'');
+ return `<div class="tbw"><table class="${cls}"><thead><tr><th>Region</th><th>Actual</th><th>Plan</th><th>Variance</th></tr></thead><tbody>${rt.map(([k,v])=>`<tr><td>${k}</td><td>${axis(v[0])}</td><td>${axis(v[1])}</td><td>${vc((v[0]/v[1]-1)*100)}</td></tr>`).join('')}</tbody>${cs('table','total')==='1'?`<tfoot><tr><td>Total</td><td>${axis(T[0])}</td><td>${axis(T[1])}</td><td>${vc((T[0]/T[1]-1)*100)}</td></tr></tfoot>`:''}</table></div>`;
+}
+function filterHtml(id,cur0,live){
+ const lp=cs('forms','labelpos'),chips=cs('forms','ctl')==='chips',sz=cs('forms','size');
+ const ctl=chips?`<div class="fchips" role="group" aria-label="Region">${['',...regs].map(x=>`<button type="button" data-reg="${x}" aria-pressed="${x===cur0}">${x||'All regions'}</button>`).join('')}</div>`:`<select id="${id}" aria-label="Region">${lp==='none'?'<option value="">Region: all</option>':'<option value="">All regions</option>'}${regs.map(x=>`<option${x===cur0?' selected':''}>${x}</option>`).join('')}</select>`;
+ const lab=lp==='none'?'':`<label class="lbl" for="${id}">Region</label>`;
+ const btns=live?'':`<button type="button" class="b1 bt-${cs('forms','btn')}">Apply</button>${cs('forms','reset')==='1'?'<button type="button" class="b2">Reset</button>':''}`;
+ return `<div class="flt fs-${sz}${lp==='above'?' above':''}">${lp==='above'?`<div class="fg">${lab}${ctl}</div>`:lab+ctl}${btns}</div>`;
+}
+function formsHtml(){return filterHtml('b-sel','',false)+`<div class="flt fs-${cs('forms','size')}" style="margin-top:8px"><button type="button" class="b1 bt-${cs('forms','btn')}" disabled>Disabled</button><label class="chkb"><input type="checkbox" checked> active stores only</label></div><p class="hint" style="margin-top:8px">Step through with Tab: focus is always visible.</p>`}
+function tabsHtml(){const f=cs('tabs','form'),cnt=cs('tabs','count')==='1',n=[null,regs.length,5];return `<div class="tabs ${f} ta-${cs('tabs','align')} tz-${cs('tabs','size')}" role="tablist">${['Overview','Regions','Products'].map((t,i)=>`<button type="button" role="tab" aria-selected="${i===0}">${t}${cnt&&n[i]?` <span class="cnt">${n[i]}</span>`:''}</button>`).join('')}</div><p class="hint" style="margin-top:12px">Content of the “Overview” tab.</p>`}
+function lineHtml(){const D=cmpSeries('line',regs);return legend(D.cmp?D.name:'','var(--c-py)')+`<svg id="bln" role="img" aria-label="Monthly revenue 2026${D.cmp?' vs. '+D.name:''}"></svg>`}
+const RENDER={kpi:()=>kpiHtml(),bar:()=>barsHtml(),bcy:()=>bcyHtml(),line:()=>lineHtml(),wf:()=>`<svg id="wf-svg" role="img" aria-label="Waterfall"></svg>`,table:()=>tableHtml(),forms:()=>formsHtml(),tabs:()=>tabsHtml()};
 function drawB(){
- const pv=$('pvb');
- const list=focus?BB.filter(b=>b[0]===focus):BB;
- pv.innerHTML=`<div class="in"><div class="bbtop"><p class="sub" style="margin:0">A dashboard is built from the same parts again and again. Pick how each part should look, and the skill tells Claude to build it exactly that way. The defaults are fine, so you can skip this.</p><label class="lbl" for="bfocus">Show</label><select id="bfocus"><option value="">All components</option>${BB.map(([k,n])=>`<option value="${k}"${focus===k?' selected':''}>${n}</option>`).join('')}</select></div><div class="bbgrid${focus?' one':''}">${list.map(([k,n,f,w])=>`<section class="card bb${focus||['bcy','line','wf','table'].includes(k)?' wide':''}"><div class="bbh"><h3>${n}</h3><code>${f}</code></div><p class="hint">${w}</p>${BV[k]?`<div class="bseg" role="group" aria-label="Variant ${n}">${BV[k].map(([v,t])=>`<button type="button" data-b="${k}" data-v="${v}" aria-pressed="${cmp(k)===v}">${t}</button>`).join('')}</div>`:''}<div class="bbody" id="bb-${k}"></div></section>`).join('')}</div></div>`;
- const put=(k,h)=>{const e=$('bb-'+k);if(e)e.innerHTML=h};
- put('kpi',kpiHtml());
- put('delta',`<p style="margin:0 0 8px">${deltaHtml(2.8,'vs. prev. year')}</p><p style="margin:0">${deltaHtml(-1.5,'vs. plan')}</p>`);
- put('bar',barsHtml());
- put('bcy',`<div class="leg"><span><i style="background:var(--c-p)"></i>2026</span><span><i style="background:${cmp('bcy')==='marker'?'var(--c-t2)':'var(--c-py)'}"></i>2025</span></div><svg id="bcy-svg" role="img" aria-label="Monthly revenue 2026 vs. 2025, bars"></svg>`);
- put('line',`<div class="leg"><span><i style="background:var(--c-p)"></i>2026</span><span><i style="background:var(--c-py)"></i>2025</span></div><svg id="bln" role="img" aria-label="Monthly revenue 2026 vs. 2025"></svg>`);
- put('wf',`<svg id="wf-svg" role="img" aria-label="Waterfall from plan to actual"></svg>`);
- put('table',tableHtml());put('forms',formsHtml());put('tabs',tabsHtml());
- if($('bcy-svg'))bcySvg($('bcy-svg'));if($('wf-svg'))wfSvg($('wf-svg'));
- if($('bln')){const c=sum(regs,'2026'),p=sum(regs,'2025');line(c.map(m=>m[0]),p.map(m=>m[0]),$('bln'))}
+ const pv=$('pvb'),list=focus?BB.filter(b=>b[0]===focus):BB;
+ pv.innerHTML=`<div class="in"><div class="bbtop"><p class="sub" style="margin:0">A dashboard is built from the same parts again and again. Pick a part, decide how it should look, and the skill tells Claude to build it exactly that way. Colors and fonts come from the groups on the left.</p><label class="lbl" for="bfocus">Show</label><select id="bfocus">${BB.map(([k,n])=>`<option value="${k}"${focus===k?' selected':''}>${n}</option>`).join('')}<option value=""${focus?'':' selected'}>All components</option></select></div><div class="bbgrid${focus?' one':''}">${list.map(([k,n,f,w])=>`<section class="card bb${focus||['bcy','line','wf','table'].includes(k)?' wide':''}"><div class="bbh"><h3>${n}</h3><code>${f}</code></div><p class="hint">${w}</p><div class="bbody${focus&&k!=='kpi'?' fbig':''}" id="bb-${k}">${RENDER[k]()}</div>${focus&&k!=='kpi'?`<h3 style="margin-top:24px">Look</h3>${lookHtml(k)}`:''}${focus?'':`<button type="button" class="b2 cust" data-focus="${k}">Customize</button>`}</section>`).join('')}</div></div>`;
+ if($('bcy-svg'))bcySvg($('bcy-svg'));if($('wf-svg'))wfSvg($('wf-svg'));if($('vbar'))vbarSvg($('vbar'));
+ if($('bln')){const D=cmpSeries('line',regs);line(D.cy,D.cmp,$('bln'))}
  pv.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>pv.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b)));
+ pv.querySelectorAll('.fchips button').forEach(b=>b.onclick=()=>pv.querySelectorAll('.fchips button').forEach(x=>x.setAttribute('aria-pressed',x===b)));
 }
 
 $('tdash').onclick=()=>{tab='dash';apply()};$('tbb').onclick=()=>{tab='bb';apply()};
-$('pvb').addEventListener('change',e=>{if(e.target.id==='bfocus'){focus=e.target.value;apply()}const kk=e.target.dataset?.kk;if(kk){if(kk==='dstyle')S.cmp={...(S.cmp||{}),delta:e.target.value};else K()[kk]=e.target.value;cur='';apply()}});
-$('pvb').addEventListener('click',e=>{const b=e.target.closest('[data-kp]');if(!b)return;const k=K(),p=b.dataset.kp;k.parts=k.parts.includes(p)?k.parts.filter(x=>x!==p):KPARTS.map(x=>x[0]).filter(x=>x===p||k.parts.includes(x));cur='';apply()});
-$('pvb').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;S.cmp={...(S.cmp||{}),[b.dataset.b]:b.dataset.v};apply()});
+$('pvb').addEventListener('change',e=>{if(e.target.id==='bfocus'){focus=e.target.value;apply()}if(e.target.dataset?.cs){setCs(e.target.dataset.cs,e.target.dataset.set,e.target.value);cur='';ctrls();apply();return}const kk=e.target.dataset?.kk;if(kk){if(kk==='dstyle')S.cmp={...(S.cmp||{}),delta:e.target.value};else K()[kk]=e.target.value;cur='';apply()}});
+$('pvb').addEventListener('click',e=>{const f=e.target.closest('[data-focus]');if(f){focus=f.dataset.focus;apply();$('pvb').scrollIntoView({block:'start'});return}const b=e.target.closest('[data-kp]');if(!b)return;const k=K(),p=b.dataset.kp;k.parts=k.parts.includes(p)?k.parts.filter(x=>x!==p):KPARTS.map(x=>x[0]).filter(x=>x===p||k.parts.includes(x));cur='';apply()});
 // ---------- Export ----------
 const LOCN={'en-US':'thousands separator comma, decimal point (en-US)','en-GB':'thousands separator comma, decimal point (en-GB)','de-DE':'thousands separator period, decimal comma (de-DE)'};
 function exportAll(){
@@ -491,8 +549,8 @@ Made with the [Dashboard Style Builder](https://github.com/Robinvm96/dashboard-d
 |---|---|
 | \`charts/echarts.md\` | any chart (setup, base options, tooltip, redraw) |
 | \`charts/colors.md\` | any chart, a KPI with a change, or a color scale |
-| \`charts/bar-single.md\` | bars with one series: ranking, comparison of groups |
-| \`charts/line-two-series.md\` | a trend with two series, e.g. current year vs. previous year |
+| \`charts/bar-ranking.md\` | bars with one series: ranking, comparison of groups |
+| \`charts/line.md\` | a trend over time, with or without a comparison line |
 | \`components/kpi.md\` | KPI tiles |
 | \`components/tables.md\` | a table |
 | \`components/forms.md\` | filters, dropdowns, buttons |
@@ -663,7 +721,7 @@ Part of the skill \`${n}\`. Load \`SKILL.md\` and \`charts/echarts.md\` first.
 - Previous year in a second accent color instead of grey.
 - New hex values in chart code instead of tokens (the checklist finds them).
 `;
- files['charts/bar-single.md']=`# Bar chart, one series
+ files['charts/bar-ranking.md']=`# Bar chart (ranking)
 
 Part of the skill \`${n}\`. Load \`SKILL.md\`, \`charts/echarts.md\` and \`charts/colors.md\` first.
 
@@ -706,7 +764,7 @@ Normal grey, hover \`--c-bar-hl\`, selected (click filters) permanently \`--c-ba
 - Axis starting at a value above 0.
 - Value label covering the bar, because \`position: 'inside'\` does not fit short bars.
 `;
- files['charts/line-two-series.md']=`# Line, two series (current year vs. previous year)
+ files['charts/line.md']=`# Line chart
 
 Part of the skill \`${n}\`. Load \`SKILL.md\`, \`charts/echarts.md\` and \`charts/colors.md\` first.
 
@@ -851,6 +909,7 @@ function chart(el, build) { const c = echarts.init(el, null, { renderer: 'svg' }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => charts.forEach(d => d()));
 `;
  extraFiles(files,n);
+ for(const [key,f] of Object.entries(MDKEY))if(files[f])files[f]=files[f].replace('## Rules',settingsMd(key)+'\n\n## Rules');
  return files;
 }
 function kpiMd(n){
@@ -906,8 +965,18 @@ Normal; no hover, because tiles are not clickable (if a tile filters the page, b
 - A tile with a different set of parts than its neighbours.
 `;
 }
+const MDKEY={bar:'charts/bar-ranking.md',bcy:'charts/bar-comparison.md',line:'charts/line.md',wf:'charts/waterfall.md',table:'components/tables.md',forms:'components/forms.md',tabs:'components/tabs.md'};
+const HOW={
+ bar:{orient:{h:'horizontal bars: categories on the y-axis (`inverse: true`), because names stay readable',v:'vertical columns: categories on the x-axis, only for up to 7 short names'},sort:{desc:'largest first, because the ranking is the message',asc:'smallest first, because the weakest group is the message',none:'in the original order of the data, because the order has a meaning (e.g. months, levels)'},labels:{auto:'as in the Charts rules of SKILL.md',end:"at the end of each bar (`position: 'right'` horizontal, `'top'` vertical)",inside:"inside the bar at its end (`position: 'insideRight'`), in `--c-on-accent` on highlighted bars, `--c-text` on grey ones",none:'none at the bars, every value in the tooltip'},thick:{thin:"`barWidth: '30%'`",medium:"`barWidth: '50%'`",thick:"`barWidth: '70%'`"},hl:{hover:'grey bars, accent on hover',max:'the largest bar in accent, the rest grey',all:'all bars in accent'},avg:{'0':'no average line','1':"a dashed average line in `--c-text-muted` (`markLine: { data: [{ type: 'average' }], lineStyle: { type: 'dashed' } }`) with its value in the subtitle"},names:{left:'category names left of the bar',above:'category names above each bar (HTML rows or `axisLabel` with `inside: true`), for long names and phones'}},
+ bcy:{cmp:{py:'the previous year (`--c-py`)',plan:'the plan (`--c-py`), legend “Plan”'},form:{grouped:'a second bar side by side, comparison left, current right',marker:'a horizontal marker line on top of the current bar (scatter with `symbol: \'rect\'`, `symbolSize: [32, 3]`)',overlap:"a wide comparison bar behind a narrower current bar (`barGap: '-100%'`, comparison `barWidth: '70%'`, current `'35%'`)"},labels:{auto:'as in the Charts rules of SKILL.md',top:'on top of every current-year bar',none:'none, values in the tooltip'},gap:{narrow:"`barCategoryGap: '15%'`",normal:"`barCategoryGap: '30%'`",wide:"`barCategoryGap: '50%'`"}},
+ line:{cmp:{py:'a second line for the previous year',plan:'a second line for the plan',none:'one line only, no comparison'},curve:{straight:'straight segments (`smooth: false`), because they show the real data points',smooth:'a smooth curve (`smooth: 0.3`), only where the trend matters more than single months'},area:{'0':'no area fill','1':'a light fill under the current line (`areaStyle: { opacity: 0.12 }`)'},points:{'1':'dots on every data point','0':'no dots, only the line'},pyDash:{'0':'comparison line solid','1':"comparison line dashed (`type: 'dashed'`)"},lineW:{},labels:{auto:'as in the Charts rules of SKILL.md',all:'on every point',last:'only on the last point',none:'none, values in the tooltip'}},
+ wf:{bridge:{plan:'from plan to actual',py:'from last year to this year'},order:{fixed:'steps in their business order',size:'steps sorted by size, largest first'},axis:{zoom:'the axis is zoomed to the range of the totals, and the subtitle says it does not start at 0',zero:'the axis starts at 0'},totals:{fill:'total bars filled in `--c-accent`',outline:"total bars outlined (`color: 'transparent'`, `borderColor: --c-accent`, `borderWidth: 2`)"},conn:{'1':'dashed connector lines between steps','0':'no connector lines'}},
+ table:{density:{compact:'compact rows (cell padding `calc(var(--u)*1)` vertical)',normal:'normal rows (cell padding `calc(var(--u)*2)`)',relaxed:'relaxed rows (cell padding `calc(var(--u)*3)` vertical)'},lines:{hair:'hairlines between rows',zebra:'zebra stripes (every other row 5% `--c-text`), no lines',none:'no separators'},head:{muted:'header as small muted labels',bold:'header in bold text, normal case',filled:'header row on a light filled background (8% `--c-text`)'},var:{text:'variance as colored text with sign','bar':'variance as colored text with a small diverging bar in front (60px wide, centered at 0)'},total:{'1':'a total row at the bottom, bold, with a 2px line above','0':'no total row'}},
+ forms:{ctl:{select:'filters as dropdowns (`<select>`)',chips:'filters as chips: one button per option with `aria-pressed`, for up to 6 options'},labelpos:{left:'the filter label left of the control',above:'the filter label above the control',none:'no visible label; the placeholder says it (“Region: all”) and `aria-label` names it'},btn:{filled:'main button filled in `--c-accent`',outline:'main button outlined in `--c-accent`',text:'main button as underlined text in `--c-accent`'},reset:{'1':'a “Reset filters” button next to the filters','0':'no reset button'},size:{'44':'controls 44px high','36':'controls 36px high on desktop, 44px on phones (touch targets)'}},
+ tabs:{form:{underline:'underlined text',pill:'segments with a filled active tab',boxed:'classic tabs with a border around the active one'},align:{left:'tabs as wide as their text',stretch:'tabs share the full width equally'},size:{normal:'normal size (15px, 44px high)',small:'small (13px, 36px high on desktop, 44px on phones)'},count:{'0':'no counts','1':'a small count badge after the label (“Regions 4”)'}}};
+function settingsMd(key){return '## Settings in this style\n\nChosen in the Style Builder. Follow them unless the request asks for something else.\n\n'+CSET[key].map(([s,n])=>{const h=HOW[key][s]||{};return `- ${n}: ${h[cs(key,s)]||csLabel(key,s)}.`}).join('\n')}
 function extraFiles(files,n){
- const dv=cmp('delta'),bv=cmp('bcy'),tv=cmp('tabs');
+ const dv=cmp('delta'),bv=cs('bcy','form'),tv=cs('tabs','form');
  files['components/delta.md']=`# Comparison value
 
 Part of the skill \`${n}\`. Load \`SKILL.md\` first.
@@ -961,14 +1030,16 @@ ${FN}html
 ${FN}
 ${FN}css
 .tabs button { font: 600 15px var(--font-text); background: none; border: 0; color: var(--c-text-muted); min-height: 44px; padding: 0 calc(var(--u)*3); }
-${tv==='pill'?`.tabs { display: inline-flex; border: 1px solid var(--c-line); border-radius: var(--r); padding: 3px; }
+${tv==='boxed'?`.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--c-line); }
+.tabs button { border: 1px solid transparent; border-bottom: 0; border-radius: var(--r) var(--r) 0 0; margin-bottom: -1px; }
+.tabs [aria-selected=true] { border-color: var(--c-line); background: var(--c-card); color: var(--c-text); }`:tv==='pill'?`.tabs { display: inline-flex; border: 1px solid var(--c-line); border-radius: var(--r); padding: 3px; }
 .tabs [aria-selected=true] { background: var(--c-accent); color: var(--c-on-accent); border-radius: calc(var(--r) - 2px); }`:`.tabs { display: flex; border-bottom: 1px solid var(--c-line); }
 .tabs [aria-selected=true] { color: var(--c-text); box-shadow: inset 0 -2px var(--c-accent); }`}
 ${FN}
 
 ## Rules
 
-- Form: ${tv==='pill'?'segments with a filled active tab':'text with an underline in `--c-accent`'}.
+- Form: ${tv==='boxed'?'classic tabs: the active one has a border and the card surface':tv==='pill'?'segments with a filled active tab':'text with an underline in `--c-accent`'}.
 - The active tab lives in the hash (\`#regions\`), because links and reloads otherwise jump to the first one.
 - Arrow keys switch between tabs, because that is the usual keyboard behaviour.
 - Re-measure charts in hidden tabs when they are shown (\`resize()\`).
@@ -981,13 +1052,13 @@ Normal quiet, hover \`--c-text\`, active as above, disabled 40%. Phone: tabs scr
 
 - A chart in a hidden tab has width 0.
 `;
- files['charts/bar-py-cy.md']=`# Bars, year vs. previous year
+ files['charts/bar-comparison.md']=`# Bars vs. comparison
 
 Part of the skill \`${n}\`. Load \`SKILL.md\`, \`charts/echarts.md\` and \`charts/colors.md\` first.
 
 ## When
 
-Monthly or quarterly values where the single period matters (revenue per month). For the trend over many points prefer \`line-two-series.md\`.
+Monthly or quarterly values where the single period matters (revenue per month). For the trend over many points prefer \`line.md\`.
 
 ## Pattern (placeholder data)
 
@@ -1052,7 +1123,7 @@ ${FN}
 - The invisible helper series shows up in the tooltip.
 - A total colored as a difference.
 `;
- files['SKILL.md']=files['SKILL.md'].replace("| `components/kpi.md` | KPI tiles |","| `charts/bar-py-cy.md` | monthly bars, current year vs. previous year |\n| `charts/waterfall.md` | a bridge from total to total, e.g. plan to actual |\n| `components/kpi.md` | KPI tiles |\n| `components/delta.md` | any change vs. previous year, plan or previous month |\n| `components/tabs.md` | tabs |");
+ files['SKILL.md']=files['SKILL.md'].replace("| `components/kpi.md` | KPI tiles |","| `charts/bar-comparison.md` | monthly bars next to the previous year or the plan |\n| `charts/waterfall.md` | a bridge from total to total, e.g. plan to actual |\n| `components/kpi.md` | KPI tiles |\n| `components/delta.md` | any change vs. previous year, plan or previous month |\n| `components/tabs.md` | tabs |");
 }
 function skillFiles(){
  const f=genSkill();

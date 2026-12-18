@@ -22,6 +22,16 @@ select, button { font: 16px var(--font-text); min-height: 44px; border: var(--bw
 :focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 ```
 
+## Settings in this style
+
+Chosen in the Style Builder. Follow them unless the request asks for something else.
+
+- Filter control: filters as dropdowns (`<select>`).
+- Filter label: the filter label left of the control.
+- Main button: main button filled in `--c-accent`.
+- Reset button: a “Reset filters” button next to the filters.
+- Control height: controls 44px high.
+
 ## Rules
 
 - Filters apply to the whole page: tiles, charts, table and the sentence under the title, because partial filters confuse.

@@ -1,10 +1,10 @@
-# Bars, year vs. previous year
+# Bars vs. comparison
 
 Part of the skill `dashboard-style-prompt-practice`. Load `SKILL.md`, `charts/echarts.md` and `charts/colors.md` first.
 
 ## When
 
-Monthly or quarterly values where the single period matters (revenue per month). For the trend over many points prefer `line-two-series.md`.
+Monthly or quarterly values where the single period matters (revenue per month). For the trend over many points prefer `line.md`.
 
 ## Pattern (placeholder data)
 
@@ -18,6 +18,15 @@ chart.setOption({ ...base(), legend: { top: 0, left: 0 },
       label: { show: true, position: 'top', formatter: p => fmt.format(p.value) } }
   ] });
 ```
+
+## Settings in this style
+
+Chosen in the Style Builder. Follow them unless the request asks for something else.
+
+- Compare with: the previous year (`--c-py`).
+- Comparison shown as: a second bar side by side, comparison left, current right.
+- Values: as in the Charts rules of SKILL.md.
+- Space between months: `barCategoryGap: '15%'`.
 
 ## Rules
 

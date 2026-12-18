@@ -1,4 +1,4 @@
-# Line, two series (current year vs. previous year)
+# Line chart
 
 Part of the skill `dashboard-style-prompt-practice`. Load `SKILL.md`, `charts/echarts.md` and `charts/colors.md` first.
 
@@ -22,6 +22,18 @@ chart.setOption({ ...base(),
       label: { show: true, position: 'top', fontFamily: css('--font-num'),
         color: css('--c-text'), formatter: p => fmt.format(p.value) } }] });
 ```
+
+## Settings in this style
+
+Chosen in the Style Builder. Follow them unless the request asks for something else.
+
+- Compare with: a second line for the previous year.
+- Line shape: straight segments (`smooth: false`), because they show the real data points.
+- Area under the line: no area fill.
+- Dots on the line: dots on every data point.
+- Comparison line: comparison line solid.
+- Line width: 2.5px.
+- Values: as in the Charts rules of SKILL.md.
 
 ## Rules
 
