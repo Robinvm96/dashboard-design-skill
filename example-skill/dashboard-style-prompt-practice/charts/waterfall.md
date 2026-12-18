@@ -26,11 +26,14 @@ chart.setOption({ ...base(), xAxis: { type: 'category', data: steps.map(s => s[0
 
 Chosen in the Style Builder. Follow them unless the request asks for something else.
 
-- Bridge: from plan to actual.
-- Steps: steps in their business order.
+- Steps: steps sorted by value: increases first, largest first, then decreases.
+- Start total color: start total in `--c-py`.
+- End total color: end total in `--c-accent`.
 - Axis: the axis is zoomed to the range of the totals, and the subtitle says it does not start at 0.
-- Total bars: total bars filled in `--c-accent`.
+- Total bars: total bars filled.
 - Connector lines: dashed connector lines between steps.
+
+“Selected” is the series the page is about (this period, this region); “Comparison” is what it is measured against (previous period, plan, target). Name both in the legend with their real names, e.g. “2026” and “2025” or “Actual” and “Plan”.
 
 ## Rules
 

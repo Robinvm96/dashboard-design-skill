@@ -27,13 +27,17 @@ chart.setOption({ ...base(),
 
 Chosen in the Style Builder. Follow them unless the request asks for something else.
 
-- Compare with: a second line for the previous year.
+- Comparison line: a comparison line.
+- Selected color: selected line in `--c-accent`.
+- Comparison color: comparison line in `--c-py`.
+- Comparison line style: comparison line solid.
 - Line shape: straight segments (`smooth: false`), because they show the real data points.
 - Area under the line: no area fill.
 - Dots on the line: dots on every data point.
-- Comparison line: comparison line solid.
 - Line width: 2.5px.
 - Values: as in the Charts rules of SKILL.md.
+
+“Selected” is the series the page is about (this period, this region); “Comparison” is what it is measured against (previous period, plan, target). Name both in the legend with their real names, e.g. “2026” and “2025” or “Actual” and “Plan”.
 
 ## Rules
 

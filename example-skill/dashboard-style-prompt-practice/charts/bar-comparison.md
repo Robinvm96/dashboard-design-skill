@@ -23,10 +23,17 @@ chart.setOption({ ...base(), legend: { top: 0, left: 0 },
 
 Chosen in the Style Builder. Follow them unless the request asks for something else.
 
-- Compare with: the previous year (`--c-py`).
-- Comparison shown as: a second bar side by side, comparison left, current right.
-- Values: as in the Charts rules of SKILL.md.
-- Space between months: `barCategoryGap: '15%'`.
+- Comparison shown as: a second bar side by side, comparison left, selected right.
+- Selected color: selected bars in `--c-accent`.
+- Comparison color: comparison in `--c-py`.
+- Values on selected bars: values on the selected bars as in the Charts rules of SKILL.md.
+- Values on comparison bars: no values on the comparison bars.
+- Value axis: value axis shown.
+- Grid lines: grid lines as in the Charts rules of SKILL.md.
+- Space between groups: `barCategoryGap: '15%'`.
+- Space between selected and comparison: no space between the selected and the comparison bar (`barGap: '0%'`).
+
+“Selected” is the series the page is about (this period, this region); “Comparison” is what it is measured against (previous period, plan, target). Name both in the legend with their real names, e.g. “2026” and “2025” or “Actual” and “Plan”.
 
 ## Rules
 

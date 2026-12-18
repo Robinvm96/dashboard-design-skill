@@ -30,9 +30,10 @@ Chosen in the Style Builder. Follow them unless the request asks for something e
 - Direction: horizontal bars: categories on the y-axis (`inverse: true`), because names stay readable.
 - Order: largest first, because the ranking is the message.
 - Values: as in the Charts rules of SKILL.md.
+- Value size: value labels at 85% of `--t-chart-value`.
 - Bar thickness: `barWidth: '30%'`.
 - Highlight: grey bars, accent on hover.
-- Average line: no average line.
+- Reference line: no reference line.
 - Category names: category names left of the bar.
 
 ## Rules
