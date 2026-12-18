@@ -101,7 +101,7 @@ textarea{width:100%;min-height:80px;font:12px ui-monospace,monospace;border:1px 
 .pv .bbh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}.pv .bbh code{font-size:11px;color:var(--c-t2)}
 .pv .bseg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:calc(var(--u)*3)}.pv .bseg button{font:13px var(--f-text);border:1px solid var(--c-line);background:none;color:var(--c-t1);border-radius:999px;padding:4px 10px;min-height:32px;cursor:pointer}.pv .bseg button[aria-pressed=true]{background:var(--c-t1);color:var(--c-page);border-color:var(--c-t1)}
 .pv .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-weight:600}.pv .badge.up{background:color-mix(in srgb,var(--c-good) 14%,transparent)}.pv .badge.dn{background:color-mix(in srgb,var(--c-bad) 14%,transparent)}.pv .ref{color:var(--c-t2)}
-.pv .spk{display:block;width:100%;height:36px;margin-top:8px}.pv .per{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px;font-size:var(--s-label)}.pv .per .l{display:block}
+.pv .spk{display:block;width:100%;height:auto;margin-top:8px}.pv .per{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px;font-size:var(--s-label)}.pv .per .l{display:block}
 .pv .b1,.pv .b2{font:600 15px var(--f-text);min-height:44px;padding:0 calc(var(--u)*4);border-radius:var(--r);cursor:pointer;border:var(--bw) solid var(--c-p)}.pv .b1{background:var(--c-p);color:var(--c-onp)}.pv .b2{background:none;color:var(--c-t1);border-color:var(--c-line)}.pv .b1:hover{filter:brightness(1.15)}.pv .b2:hover{border-color:var(--c-t2)}.pv button:disabled{opacity:.4;cursor:not-allowed}
 .pv .chkb{display:flex;gap:8px;align-items:center;min-height:44px}.pv .chkb input{width:20px;height:20px;accent-color:var(--c-p)}
 .pv :focus-visible{outline:2px solid var(--c-p);outline-offset:2px}
@@ -114,6 +114,8 @@ textarea{width:100%;min-height:80px;font:12px ui-monospace,monospace;border:1px 
 .mbp{font-size:13px;color:var(--mute);margin:-4px 0 12px}
 .mbp a{color:var(--ink)}.mbp b span{color:#e8795a}
 .promo{font-size:14px;margin:8px 0;padding:10px 12px;border:1px solid var(--ln);border-radius:8px;background:var(--bg)}.promo a{color:var(--ink);font-weight:600}
+.pv .bbtop{display:flex;flex-wrap:wrap;gap:calc(var(--u)*3);align-items:center;margin-bottom:calc(var(--u)*4)}.pv .bbtop .sub{flex:1 1 320px}.pv .bbtop select{font:inherit;font-size:16px;color:var(--c-t1);background:var(--c-card);border:var(--bw) solid var(--c-line);border-radius:var(--r);padding:calc(var(--u)*2) calc(var(--u)*3);min-height:44px}
+.pv .bbgrid.one .kpi{max-width:420px!important}.pv .bbgrid.one .bb{padding:calc(var(--u)*6)}
 </style>
 </head>
 <body>
@@ -192,7 +194,6 @@ $('side').addEventListener('input',e=>{
  if(x.dataset.c){S[view][x.dataset.c]=x.value;cur='';}
  else if(x.dataset.k){const k=x.dataset.k;S[k]=x.type==='checkbox'?x.checked:(x.type==='range'||x.type==='number'||typeof D[k]==='number')?+x.value:x.value;if(x.type==='range')$('o-'+k).textContent=x.value+x.dataset.u;cur='';}
  else return;
- if(x.dataset.k==='anim'||x.dataset.k==='animMs')animNow=true;
  document.querySelectorAll('.ps').forEach(b=>b.setAttribute('aria-pressed','false'));
  apply();
 });
@@ -203,7 +204,7 @@ $('side').addEventListener('change',e=>{
 });
 $('side').addEventListener('click',e=>{
  const p=e.target.closest('[data-p]'),cs=e.target.closest('[data-cs]');
- if(p){const keep={brand:S.brand,logo:S.logo};S={...JSON.parse(JSON.stringify(PRE[p.dataset.p])),...keep};cur=p.dataset.p;animNow=true;ctrls();apply()}
+ if(p){const keep={brand:S.brand,logo:S.logo};S={...JSON.parse(JSON.stringify(PRE[p.dataset.p])),...keep};cur=p.dataset.p;ctrls();apply()}
  if(e.target.id==='replay'){animNow=true;apply()}
  if(cs){view=cs.dataset.cs;ctrls();apply()}
  if(e.target.id==='nologo'){S.logo='';ctrls();apply()}
@@ -290,7 +291,7 @@ const lineRO=new ResizeObserver(()=>line_redraw());function line_redraw(){tab===
 lineRO.observe($('wrap'));
 
 // ---------- Components ----------
-let tab='dash';
+let tab='dash',focus='';
 const BV={kpi:[['plain','Plain'],['delta','With comparison'],['spark','With sparkline'],['periods','Several periods']],delta:[['text','Text'],['badge','Badge']],bcy:[['grouped','Side by side'],['marker','Previous year as marker']],tabs:[['underline','Underlined'],['pill','Segments']]};
 const BB=[
  ['kpi','KPI tile','components/kpi.md','One important number with context. Two to four at the top of the page.'],
@@ -305,7 +306,7 @@ const BB=[
 ];
 function cmp(k){S.cmp=S.cmp||{};return S.cmp[k]||(BV[k]?BV[k][k==='kpi'?1:0][0]:'')}
 function deltaHtml(v,ref){const up=v>=0,cls=up?'up':'dn',sym=S.symbols?(up?'▲ ':'▼ '):'';return cmp('delta')==='badge'?`<span class="badge ${cls}">${sym}${pct(v)}</span> <span class="ref">${ref}</span>`:`<span class="${cls}">${sym}${pct(v)}</span> <span class="ref">${ref}</span>`}
-function spark(a){const W=160,H=36,mx=Math.max(...a),mn=Math.min(...a),x=i=>i*W/(a.length-1),y=v=>H-3-(v-mn)/(mx-mn||1)*(H-6);return `<svg class="spk" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline class="ln" pathLength="1" points="${a.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="var(--c-p)" stroke-width="2"/><circle class="pt" cx="${x(a.length-1)}" cy="${y(a[a.length-1])}" r="3" fill="var(--c-p)"/></svg>`}
+function spark(a){const W=320,H=48,mx=Math.max(...a),mn=Math.min(...a),x=i=>i*W/(a.length-1),y=v=>H-3-(v-mn)/(mx-mn||1)*(H-6);return `<svg class="spk" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline class="ln" pathLength="1" points="${a.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="var(--c-p)" stroke-width="2"/><circle class="pt" cx="${x(a.length-1)}" cy="${y(a[a.length-1])}" r="3" fill="var(--c-p)"/></svg>`}
 function kpiHtml(){
  const c=sum(regs,'2026'),p=sum(regs,'2025'),C=tot(c),P=tot(p),v=cmp('kpi'),d=(a,b)=>(a/b-1)*100;
  let body=`<div class="l">Revenue</div><div class="v">${big(C[0])}</div>`;
@@ -341,21 +342,24 @@ function formsHtml(){return `<div class="flt" style="margin:0 0 12px"><label cla
 function tabsHtml(){const v=cmp('tabs');return `<div class="tabs ${v}" role="tablist">${['Overview','Regions','Products'].map((t,i)=>`<button type="button" role="tab" aria-selected="${i===0}">${t}</button>`).join('')}</div><p class="hint" style="margin-top:12px">Content of the “Overview” tab.</p>`}
 function drawB(){
  const pv=$('pvb');
- pv.innerHTML=`<div class="in"><div class="bbgrid">${BB.map(([k,n,f,w])=>`<section class="card bb${['bcy','line','wf','table'].includes(k)?' wide':''}"><div class="bbh"><h3>${n}</h3><code>${f}</code></div><p class="hint">${w}</p>${BV[k]?`<div class="bseg" role="group" aria-label="Variant ${n}">${BV[k].map(([v,t])=>`<button type="button" data-b="${k}" data-v="${v}" aria-pressed="${cmp(k)===v}">${t}</button>`).join('')}</div>`:''}<div class="bbody" id="bb-${k}"></div></section>`).join('')}</div></div>`;
- $('bb-kpi').innerHTML=kpiHtml();
- $('bb-delta').innerHTML=`<p style="margin:0 0 8px">${deltaHtml(2.8,'vs. prev. year')}</p><p style="margin:0">${deltaHtml(-1.5,'vs. plan')}</p>`;
- $('bb-bar').innerHTML=barsHtml();
- $('bb-bcy').innerHTML=`<div class="leg"><span><i style="background:var(--c-p)"></i>2026</span><span><i style="background:${cmp('bcy')==='marker'?'var(--c-t2)':'var(--c-py)'}"></i>2025</span></div><svg id="bcy-svg" role="img" aria-label="Monthly revenue 2026 vs. 2025, bars"></svg>`;
- $('bb-line').innerHTML=`<div class="leg"><span><i style="background:var(--c-p)"></i>2026</span><span><i style="background:var(--c-py)"></i>2025</span></div><svg id="bln" role="img" aria-label="Monthly revenue 2026 vs. 2025"></svg>`;
- $('bb-wf').innerHTML=`<svg id="wf-svg" role="img" aria-label="Waterfall from plan to actual"></svg>`;
- $('bb-table').innerHTML=tableHtml();$('bb-forms').innerHTML=formsHtml();$('bb-tabs').innerHTML=tabsHtml();
- bcySvg($('bcy-svg'));wfSvg($('wf-svg'));
- const c=sum(regs,'2026'),p=sum(regs,'2025');line(c.map(m=>m[0]),p.map(m=>m[0]),$('bln'));
+ const list=focus?BB.filter(b=>b[0]===focus):BB;
+ pv.innerHTML=`<div class="in"><div class="bbtop"><p class="sub" style="margin:0">A dashboard is built from the same parts again and again. Pick how each part should look, and the skill tells Claude to build it exactly that way. The defaults are fine, so you can skip this.</p><label class="lbl" for="bfocus">Show</label><select id="bfocus"><option value="">All components</option>${BB.map(([k,n])=>`<option value="${k}"${focus===k?' selected':''}>${n}</option>`).join('')}</select></div><div class="bbgrid${focus?' one':''}">${list.map(([k,n,f,w])=>`<section class="card bb${focus||['bcy','line','wf','table'].includes(k)?' wide':''}"><div class="bbh"><h3>${n}</h3><code>${f}</code></div><p class="hint">${w}</p>${BV[k]?`<div class="bseg" role="group" aria-label="Variant ${n}">${BV[k].map(([v,t])=>`<button type="button" data-b="${k}" data-v="${v}" aria-pressed="${cmp(k)===v}">${t}</button>`).join('')}</div>`:''}<div class="bbody" id="bb-${k}"></div></section>`).join('')}</div></div>`;
+ const put=(k,h)=>{const e=$('bb-'+k);if(e)e.innerHTML=h};
+ put('kpi',kpiHtml());
+ put('delta',`<p style="margin:0 0 8px">${deltaHtml(2.8,'vs. prev. year')}</p><p style="margin:0">${deltaHtml(-1.5,'vs. plan')}</p>`);
+ put('bar',barsHtml());
+ put('bcy',`<div class="leg"><span><i style="background:var(--c-p)"></i>2026</span><span><i style="background:${cmp('bcy')==='marker'?'var(--c-t2)':'var(--c-py)'}"></i>2025</span></div><svg id="bcy-svg" role="img" aria-label="Monthly revenue 2026 vs. 2025, bars"></svg>`);
+ put('line',`<div class="leg"><span><i style="background:var(--c-p)"></i>2026</span><span><i style="background:var(--c-py)"></i>2025</span></div><svg id="bln" role="img" aria-label="Monthly revenue 2026 vs. 2025"></svg>`);
+ put('wf',`<svg id="wf-svg" role="img" aria-label="Waterfall from plan to actual"></svg>`);
+ put('table',tableHtml());put('forms',formsHtml());put('tabs',tabsHtml());
+ if($('bcy-svg'))bcySvg($('bcy-svg'));if($('wf-svg'))wfSvg($('wf-svg'));
+ if($('bln')){const c=sum(regs,'2026'),p=sum(regs,'2025');line(c.map(m=>m[0]),p.map(m=>m[0]),$('bln'))}
  pv.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>pv.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b)));
 }
 
-$('tdash').onclick=()=>{tab='dash';animNow=true;apply()};$('tbb').onclick=()=>{tab='bb';animNow=true;apply()};
-$('pvb').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;S.cmp={...(S.cmp||{}),[b.dataset.b]:b.dataset.v};animNow=true;apply()});
+$('tdash').onclick=()=>{tab='dash';apply()};$('tbb').onclick=()=>{tab='bb';apply()};
+$('pvb').addEventListener('change',e=>{if(e.target.id==='bfocus'){focus=e.target.value;apply()}});
+$('pvb').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;S.cmp={...(S.cmp||{}),[b.dataset.b]:b.dataset.v};apply()});
 // ---------- Export ----------
 const LOCN={'en-US':'thousands separator comma, decimal point (en-US)','en-GB':'thousands separator comma, decimal point (en-GB)','de-DE':'thousands separator period, decimal comma (de-DE)'};
 function exportAll(){
