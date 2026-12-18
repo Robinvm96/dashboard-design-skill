@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umsatz-Dashboard</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f9f9f9; --surface: #ffffff;
+    --ink: #191919; --ink-2: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+    --series: #257de0; --series-wash: rgba(37,125,224,0.10);
+    --track: #eef1f4;
+    --up: #006c10; --down: #b3261e;
+    --div-pos: #519ced; --div-neg: #f08482; --div-mid: #efefef;
+    --hover: rgba(11,11,11,0.04); --active: #191919; --active-ink: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface: #191919;
+      --ink: #efefef; --ink-2: #9c9c9c;
+      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+      --series: #338ced; --series-wash: rgba(51,140,237,0.14);
+      --track: #262626;
+      --up: #53c556; --down: #f07b7b;
+      --div-pos: #1b64be; --div-neg: #b23a3b; --div-mid: #383838;
+      --hover: rgba(255,255,255,0.06); --active: #efefef; --active-ink: #191919;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 48px; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+  h1 { font-size: 22px; margin: 0; font-weight: 650; letter-spacing: -0.01em; }
+  .sub { color: var(--ink-2); margin-top: 2px; }
+  .badge { font-size: 12px; color: var(--ink-2); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 20px 0 16px; align-items: center; }
+  .fgroup { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .fgroup > span { color: var(--ink-2); font-size: 12px; }
+  .seg { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 2px; flex-wrap: wrap; }
+  .seg button { font: inherit; font-size: 13px; color: var(--ink); background: none; border: 0; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  .seg button:hover { background: var(--hover); }
+  .seg button[aria-pressed="true"] { background: var(--active); color: var(--active-ink); }
+  button:focus-visible { outline: 2px solid var(--series); outline-offset: 2px; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; min-width: 0; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .tile .lab { color: var(--ink-2); font-size: 13px; }
+  .tile .val { font-size: 28px; font-weight: 650; letter-spacing: -0.02em; margin: 2px 0; }
+  .tile .delta { font-size: 13px; color: var(--ink-2); min-height: 19px; }
+  .delta b { font-weight: 600; }
+  .delta .up { color: var(--up); } .delta .down { color: var(--down); }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .span2 { grid-column: 1 / -1; }
+  h2 { font-size: 15px; margin: 0; font-weight: 600; }
+  .chead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+  .hint { color: var(--ink-2); font-size: 12px; }
+  .legend { display: flex; gap: 16px; color: var(--ink-2); font-size: 12px; align-items: center; flex-wrap: wrap; }
+  .legend i { display: inline-block; vertical-align: middle; margin-right: 6px; }
+  .k-line { width: 18px; height: 0; border-top: 2px solid var(--series); }
+  .k-dash { width: 18px; height: 0; border-top: 2px dashed var(--ink-2); }
+  .k-bar { width: 14px; height: 10px; background: var(--series); border-radius: 0 3px 3px 0; }
+  .k-tick { width: 2px; height: 14px; background: var(--ink); }
+
+  #trend { width: 100%; position: relative; }
+  #trend svg { display: block; width: 100%; height: 280px; }
+  svg text { fill: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+  .bars { display: grid; gap: 4px; }
+  .bar-row { display: grid; grid-template-columns: 84px 1fr 96px; align-items: center; gap: 10px; width: 100%;
+    font: inherit; color: inherit; background: none; border: 0; border-radius: 6px; padding: 7px 6px; cursor: pointer; text-align: left; }
+  .bar-row:hover { background: var(--hover); }
+  .bar-row.dim .fill { opacity: 0.3; }
+  .bar-row.dim .name, .bar-row.dim .num { color: var(--ink-2); }
+  .bar-row.sel .name { font-weight: 650; }
+  .track { position: relative; height: 16px; }
+  .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--series); border-radius: 0 4px 4px 0; }
+  .plan { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); box-shadow: 0 0 0 1px var(--surface); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .heat { width: 100%; border-collapse: separate; border-spacing: 2px; table-layout: fixed; }
+  .heat th { font-weight: 400; color: var(--ink-2); font-size: 12px; padding: 4px; }
+  .heat th[scope="row"] { text-align: left; width: 60px; }
+  .heat td { text-align: center; padding: 11px 2px; border-radius: 4px; font-variant-numeric: tabular-nums; font-size: 13px; cursor: default; white-space: nowrap; }
+  .heat td.dim { opacity: 0.35; }
+  .scale { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 12px; margin-top: 10px; }
+  .scale i { flex: 0 0 120px; height: 8px; border-radius: 4px;
+    background: linear-gradient(90deg, var(--div-neg), var(--div-mid), var(--div-pos)); }
+
+  details summary { cursor: pointer; font-weight: 600; font-size: 15px; }
+  .tbl-wrap { overflow-x: auto; margin-top: 12px; }
+  table.data { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  table.data th, table.data td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  table.data th { color: var(--ink-2); font-weight: 500; font-size: 12px; }
+  table.data th:first-child, table.data td:first-child { text-align: left; }
+  table.data tfoot td { font-weight: 650; border-bottom: 0; border-top: 1px solid var(--axis); }
+
+  #tip { position: fixed; z-index: 10; pointer-events: none; background: var(--surface); color: var(--ink);
+    border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.14);
+    padding: 8px 10px; font-size: 12px; min-width: 150px; display: none; }
+  #tip .t { font-weight: 650; margin-bottom: 4px; }
+  #tip .r { display: flex; justify-content: space-between; gap: 16px; font-variant-numeric: tabular-nums; }
+  #tip .r span:first-child { color: var(--ink-2); }
+  footer { color: var(--ink-2); font-size: 12px; margin-top: 16px; }
+
+  @media (max-width: 860px) {
+    .tiles { grid-template-columns: repeat(2, 1fr); }
+    .grid { grid-template-columns: 1fr; }
+    .tile .val { font-size: 22px; white-space: nowrap; }
+    .heat td { font-size: 11px; padding: 11px 0; }
+    .heat th { font-size: 11px; padding: 4px 0; }
+    .heat th[scope="row"] { width: 40px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Umsatz-Dashboard</h1>
+      <div class="sub" id="subtitle"></div>
+    </div>
+    <span class="badge">Erfundene Beispieldaten</span>
+  </header>
+
+  <div class="filters">
+    <div class="fgroup"><span>Zeitraum</span><div class="seg" id="f-period"></div></div>
+    <div class="fgroup"><span>Region</span><div class="seg" id="f-region"></div></div>
+    <div class="fgroup"><span>Produktgruppe</span><div class="seg" id="f-group"></div></div>
+  </div>
+
+  <section class="tiles" id="tiles"></section>
+
+  <section class="grid">
+    <div class="card span2">
+      <div class="chead">
+        <h2>Umsatz und Plan je Monat</h2>
+        <div class="legend"><span><i class="k-line"></i>Umsatz</span><span><i class="k-dash"></i>Plan</span></div>
+      </div>
+      <div id="trend"></div>
+    </div>
+
+    <div class="card">
+      <div class="chead">
+        <h2>Umsatz nach Region</h2>
+        <div class="legend"><span><i class="k-bar"></i>Umsatz</span><span><i class="k-tick"></i>Plan</span></div>
+      </div>
+      <div class="bars" id="bars-region"></div>
+      <div class="hint">Klick auf eine Zeile filtert das Dashboard.</div>
+    </div>
+
+    <div class="card">
+      <div class="chead">
+        <h2>Umsatz nach Produktgruppe</h2>
+        <div class="legend"><span><i class="k-bar"></i>Umsatz</span><span><i class="k-tick"></i>Plan</span></div>
+      </div>
+      <div class="bars" id="bars-group"></div>
+      <div class="hint">Klick auf eine Zeile filtert das Dashboard.</div>
+    </div>
+
+    <div class="card span2">
+      <div class="chead">
+        <h2>Planabweichung nach Region und Produktgruppe</h2>
+        <span class="hint">Umsatz gegenüber Plan im gewählten Zeitraum</span>
+      </div>
+      <div id="heat"></div>
+      <div class="scale"><span>unter Plan</span><i></i><span>über Plan</span></div>
+    </div>
+
+    <div class="card span2">
+      <details>
+        <summary>Monatswerte als Tabelle</summary>
+        <div class="tbl-wrap" id="table"></div>
+      </details>
+    </div>
+  </section>
+  <footer id="foot"></footer>
+</div>
+<div id="tip" role="status"></div>
+
+<script>
+const D = {"months":["2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10","2026-11"],"regions":["Nord","Süd","West","Ost"],"groups":["Möbel","Leuchten","Textilien","Küche","Deko"],"rows":[[0,0,0,31291.8,34440.0,75],[0,0,1,14801.88,14760.0,180],[0,0,2,11126.98,12300.0,240],[0,0,3,21836.95,21320.0,137],[0,0,4,7881.91,7380.0,317],[0,1,0,45431.93,43050.0,111],[0,1,1,19561.54,18450.0,232],[0,1,2,14415.36,15375.0,324],[0,1,3,24160.27,26650.0,156],[0,1,4,9113.54,9225.0,376],[0,2,0,39567.67,37884.0,96],[0,2,1,15106.85,16236.0,173],[0,2,2,15088.37,13530.0,350],[0,2,3,25169.45,23452.0,165],[0,2,4,8144.47,8118.0,312],[0,3,0,23184.54,24108.0,56],[0,3,1,9816.53,10332.0,115],[0,3,2,9387.95,8610.0,213],[0,3,3,15201.31,14924.0,90],[0,3,4,5427.44,5166.0,214],[1,0,0,32148.44,32760.0,76],[1,0,1,14328.83,14040.0,169],[1,0,2,10622.99,11700.0,236],[1,0,3,21497.51,20280.0,136],[1,0,4,7004.89,7020.0,292],[1,1,0,38577.95,40950.0,91],[1,1,1,19345.29,17550.0,227],[1,1,2,14688.14,14625.0,311],[1,1,3,23674.01,25350.0,142],[1,1,4,7824.96,8775.0,319],[1,2,0,39381.51,36036.0,90],[1,2,1,15897.35,15444.0,186],[1,2,2,12814.75,12870.0,277],[1,2,3,24374.19,22308.0,154],[1,2,4,7641.93,7722.0,305],[1,3,0,25295.64,22932.0,63],[1,3,1,9935.63,9828.0,118],[1,3,2,8523.67,8190.0,186],[1,3,3,15217.44,14196.0,95],[1,3,4,4889.11,4914.0,203],[2,0,0,38019.29,38640.0,89],[2,0,1,15642.06,16560.0,175],[2,0,2,14315.49,13800.0,321],[2,0,3,23680.19,23920.0,148],[2,0,4,8259.17,8280.0,344],[2,1,0,45519.2,48300.0,108],[2,1,1,20755.97,20700.0,252],[2,1,2,18524.95,17250.0,414],[2,1,3,32822.54,29900.0,212],[2,1,4,9894.58,10350.0,412],[2,2,0,38407.03,42504.0,93],[2,2,1,19462.34,18216.0,229],[2,2,2,15008.48,15180.0,349],[2,2,3,29262.74,26312.0,189],[2,2,4,9062.42,9108.0,347],[2,3,0,25532.01,27048.0,61],[2,3,1,10469.88,11592.0,126],[2,3,2,9454.38,9660.0,209],[2,3,3,14791.11,16744.0,88],[2,3,4,5908.17,5796.0,247],[3,0,0,37041.35,41160.0,91],[3,0,1,16572.45,17640.0,197],[3,0,2,15588.54,14700.0,362],[3,0,3,26510.27,25480.0,168],[3,0,4,8089.2,8820.0,318],[3,1,0,52475.69,51450.0,128],[3,1,1,24431.06,22050.0,287],[3,1,2,19347.28,18375.0,414],[3,1,3,29732.06,31850.0,187],[3,1,4,12237.6,11025.0,508],[3,2,0,45327.3,45276.0,103],[3,2,1,20188.95,19404.0,248],[3,2,2,17269.97,16170.0,400],[3,2,3,26723.05,28028.0,166],[3,2,4,10419.16,9702.0,418],[3,3,0,26714.7,28812.0,61],[3,3,1,11180.77,12348.0,137],[3,3,2,9182.08,10290.0,201],[3,3,3,17208.47,17836.0,110],[3,3,4,5471.33,6174.0,219],[4,0,0,40263.82,42000.0,94],[4,0,1,17248.5,18000.0,195],[4,0,2,16615.62,15000.0,372],[4,0,3,27902.82,26000.0,168],[4,0,4,9042.37,9000.0,359],[4,1,0,50438.88,52500.0,121],[4,1,1,23463.89,22500.0,264],[4,1,2,18296.21,18750.0,394],[4,1,3,35787.35,32500.0,213],[4,1,4,11370.87,11250.0,470],[4,2,0,45665.79,46200.0,111],[4,2,1,18319.89,19800.0,220],[4,2,2,17996.15,16500.0,385],[4,2,3,28805.48,28600.0,185],[4,2,4,9940.04,9900.0,416],[4,3,0,27003.72,29400.0,67],[4,3,1,12267.27,12600.0,143],[4,3,2,10283.5,10500.0,219],[4,3,3,17347.84,18200.0,107],[4,3,4,5942.33,6300.0,238],[5,0,0,42583.66,39900.0,101],[5,0,1,16967.44,17100.0,196],[5,0,2,14188.62,14250.0,303],[5,0,3,26458.26,24700.0,170],[5,0,4,9198.74,8550.0,381],[5,1,0,46659.08,49875.0,116],[5,1,1,23317.32,21375.0,278],[5,1,2,17419.21,17812.5,398],[5,1,3,33464.75,30875.0,213],[5,1,4,11870.47,10687.5,468],[5,2,0,40274.44,43890.0,96],[5,2,1,19136.54,18810.0,226],[5,2,2,14206.67,15675.0,323],[5,2,3,27533.86,27170.0,173],[5,2,4,8760.42,9405.0,343],[5,3,0,26375.53,27930.0,63],[5,3,1,10825.06,11970.0,124],[5,3,2,11063.97,9975.0,238],[5,3,3,18055.8,17290.0,116],[5,3,4,6304.4,5985.0,244],[6,0,0,38980.15,37800.0,93],[6,0,1,15332.14,16200.0,186],[6,0,2,12822.96,13500.0,280],[6,0,3,22056.98,23400.0,132],[6,0,4,7928.23,8100.0,330],[6,1,0,50388.68,47250.0,119],[6,1,1,17894.99,20250.0,202],[6,1,2,14943.06,16875.0,320],[6,1,3,30554.5,29250.0,192],[6,1,4,11184.75,10125.0,441],[6,2,0,44371.75,41580.0,107],[6,2,1,18481.69,17820.0,220],[6,2,2,16363.79,14850.0,357],[6,2,3,23983.31,25740.0,149],[6,2,4,9934.53,8910.0,412],[6,3,0,27644.12,26460.0,68],[6,3,1,11833.71,11340.0,145],[6,3,2,9198.36,9450.0,214],[6,3,3,15815.16,16380.0,101],[6,3,4,5583.92,5670.0,213],[7,0,0,40890.83,39060.0,95],[7,0,1,18581.2,16740.0,225],[7,0,2,12685.51,13950.0,289],[7,0,3,23128.94,24180.0,150],[7,0,4,8454.68,8370.0,333],[7,1,0,49538.19,48825.0,121],[7,1,1,18979.47,20925.0,226],[7,1,2,15840.01,17437.5,339],[7,1,3,29166.21,30225.0,185],[7,1,4,10853.71,10462.5,414],[7,2,0,43771.63,42966.0,103],[7,2,1,17901.82,18414.0,205],[7,2,2,15054.01,15345.0,325],[7,2,3,24205.51,26598.0,152],[7,2,4,9564.0,9207.0,399],[7,3,0,28547.8,27342.0,67],[7,3,1,11028.91,11718.0,125],[7,3,2,8647.95,9765.0,188],[7,3,3,16840.06,16926.0,103],[7,3,4,5598.5,5859.0,234],[8,0,0,43802.88,42840.0,108],[8,0,1,18593.46,18360.0,222],[8,0,2,16993.91,15300.0,378],[8,0,3,25025.69,26520.0,158],[8,0,4,9740.78,9180.0,383],[8,1,0,55578.92,53550.0,126],[8,1,1,25583.53,22950.0,300],[8,1,2,21283.19,19125.0,481],[8,1,3,36030.92,33150.0,235],[8,1,4,12593.25,11475.0,499],[8,2,0,52509.38,47124.0,131],[8,2,1,18899.48,20196.0,230],[8,2,2,16198.62,16830.0,349],[8,2,3,28185.58,29172.0,179],[8,2,4,10216.26,10098.0,408],[8,3,0,32065.3,29988.0,77],[8,3,1,11889.34,12852.0,142],[8,3,2,9820.08,10710.0,227],[8,3,3,20570.88,18564.0,133],[8,3,4,6942.74,6426.0,283],[9,0,0,48575.48,45360.0,117],[9,0,1,17500.08,19440.0,203],[9,0,2,17098.16,16200.0,366],[9,0,3,29694.17,28080.0,195],[9,0,4,8596.41,9720.0,334],[9,1,0,61445.27,56700.0,148],[9,1,1,24723.57,24300.0,304],[9,1,2,19669.63,20250.0,457],[9,1,3,35239.8,35100.0,223],[9,1,4,11152.86,12150.0,447],[9,2,0,44932.79,49896.0,109],[9,2,1,20530.06,21384.0,236],[9,2,2,15859.47,17820.0,356],[9,2,3,33017.37,30888.0,199],[9,2,4,10160.6,10692.0,408],[9,3,0,30663.97,31752.0,76],[9,3,1,12591.31,13608.0,152],[9,3,2,10004.92,11340.0,225],[9,3,3,19561.71,19656.0,121],[9,3,4,7313.69,6804.0,304],[10,0,0,57130.83,51240.0,143],[10,0,1,20225.43,21960.0,238],[10,0,2,16892.9,18300.0,377],[10,0,3,29161.63,31720.0,189],[10,0,4,11019.51,10980.0,458],[10,1,0,66254.42,64050.0,150],[10,1,1,26623.58,27450.0,309],[10,1,2,21316.89,22875.0,457],[10,1,3,40696.94,39650.0,245],[10,1,4,15322.7,13725.0,612],[10,2,0,61422.93,56364.0,150],[10,2,1,23467.26,24156.0,279],[10,2,2,20842.82,20130.0,456],[10,2,3,38321.18,34892.0,230],[10,2,4,12132.92,12078.0,501],[10,3,0,37447.92,35868.0,89],[10,3,1,15686.75,15372.0,177],[10,3,2,13667.9,12810.0,291],[10,3,3,22176.36,22204.0,136],[10,3,4,8153.23,7686.0,317],[11,0,0,56330.43,58800.0,134],[11,0,1,24182.2,25200.0,296],[11,0,2,22128.2,21000.0,509],[11,0,3,35553.21,36400.0,215],[11,0,4,13526.49,12600.0,526],[11,1,0,76836.8,73500.0,180],[11,1,1,33671.11,31500.0,393],[11,1,2,28160.41,26250.0,618],[11,1,3,41725.81,45500.0,267],[11,1,4,16342.86,15750.0,629],[11,2,0,61072.86,64680.0,150],[11,2,1,26522.73,27720.0,323],[11,2,2,22792.03,23100.0,489],[11,2,3,41259.24,40040.0,251],[11,2,4,15430.89,13860.0,621],[11,3,0,37438.18,41160.0,87],[11,3,1,17462.46,17640.0,203],[11,3,2,13012.63,14700.0,295],[11,3,3,26544.76,25480.0,163],[11,3,4,9199.28,8820.0,384],[12,0,0,40085.85,36162.0,99],[12,0,1,17345.57,15498.0,207],[12,0,2,13183.23,12915.0,284],[12,0,3,21797.35,22386.0,134],[12,0,4,8616.77,7749.0,352],[12,1,0,41411.98,45202.5,99],[12,1,1,18914.36,19372.5,219],[12,1,2,17339.41,16143.75,382],[12,1,3,30988.02,27982.5,193],[12,1,4,10994.45,9686.25,433],[12,2,0,34352.41,39778.2,80],[12,2,1,15053.72,17047.8,183],[12,2,2,13034.32,14206.5,276],[12,2,3,22251.68,24624.6,138],[12,2,4,7837.02,8523.9,318],[12,3,0,20805.18,25313.4,50],[12,3,1,10011.47,10848.6,112],[12,3,2,7463.36,9040.5,163],[12,3,3,13362.21,15670.2,83],[12,3,4,5085.62,5424.3,197],[13,0,0,33137.51,34398.0,79],[13,0,1,15639.01,14742.0,187],[13,0,2,12578.08,12285.0,269],[13,0,3,20314.69,21294.0,126],[13,0,4,6879.11,7371.0,282],[13,1,0,49868.58,42997.5,125],[13,1,1,21013.96,18427.5,251],[13,1,2,15333.95,15356.25,336],[13,1,3,28338.47,26617.5,173],[13,1,4,10444.54,9213.75,432],[13,2,0,32669.8,37837.8,78],[13,2,1,13944.86,16216.2,169],[13,2,2,12351.89,13513.5,281],[13,2,3,21108.95,23423.4,129],[13,2,4,8523.41,8108.1,338],[13,3,0,20526.32,24078.6,47],[13,3,1,9233.03,10319.4,104],[13,3,2,8281.43,8599.5,187],[13,3,3,14223.62,14905.8,91],[13,3,4,4489.42,5159.7,179],[14,0,0,36935.15,40572.0,88],[14,0,1,17648.15,17388.0,204],[14,0,2,13988.82,14490.0,306],[14,0,3,23414.98,25116.0,153],[14,0,4,9542.49,8694.0,369],[14,1,0,49582.82,50715.0,123],[14,1,1,24574.89,21735.0,290],[14,1,2,18273.75,18112.5,390],[14,1,3,33446.36,31395.0,203],[14,1,4,11183.51,10867.5,434],[14,2,0,43437.68,44629.2,104],[14,2,1,18641.33,19126.8,226],[14,2,2,14631.44,15939.0,337],[14,2,3,26764.7,27627.6,168],[14,2,4,10049.54,9563.4,395],[14,3,0,29064.51,28400.4,68],[14,3,1,11436.09,12171.6,135],[14,3,2,8499.05,10143.0,190],[14,3,3,17925.03,17581.2,115],[14,3,4,5071.74,6085.8,209],[15,0,0,45273.37,43218.0,103],[15,0,1,19446.23,18522.0,218],[15,0,2,16664.68,15435.0,387],[15,0,3,24927.95,26754.0,152],[15,0,4,9439.67,9261.0,372],[15,1,0,55505.71,54022.5,128],[15,1,1,21459.79,23152.5,245],[15,1,2,18365.07,19293.75,414],[15,1,3,34631.03,33442.5,217],[15,1,4,10658.85,11576.25,414],[15,2,0,44675.89,47539.8,107],[15,2,1,19628.87,20374.2,237],[15,2,2,15127.82,16978.5,330],[15,2,3,30062.47,29429.4,179],[15,2,4,8726.48,10187.1,335],[15,3,0,28230.48,30252.6,69],[15,3,1,12745.86,12965.4,146],[15,3,2,10487.12,10804.5,225],[15,3,3,15854.09,18727.8,102],[15,3,4,5817.28,6482.7,231],[16,0,0,48079.16,44100.0,111],[16,0,1,17819.13,18900.0,219],[16,0,2,14803.72,15750.0,318],[16,0,3,30813.38,27300.0,191],[16,0,4,9364.11,9450.0,388],[16,1,0,60041.05,55125.0,150],[16,1,1,25286.33,23625.0,296],[16,1,2,22634.59,19687.5,508],[16,1,3,31954.17,34125.0,208],[16,1,4,12966.03,11812.5,499],[16,2,0,42360.54,48510.0,103],[16,2,1,20788.24,20790.0,236],[16,2,2,15505.63,17325.0,349],[16,2,3,26996.7,30030.0,176],[16,2,4,11268.65,10395.0,430],[16,3,0,31414.4,30870.0,76],[16,3,1,13296.9,13230.0,161],[16,3,2,9564.99,11025.0,210],[16,3,3,15415.29,19110.0,97],[16,3,4,6609.36,6615.0,273],[17,0,0,42173.93,41895.0,97],[17,0,1,19402.06,17955.0,230],[17,0,2,16807.65,14962.5,372],[17,0,3,26864.04,25935.0,169],[17,0,4,9999.89,8977.5,407],[17,1,0,52096.8,52368.75,121],[17,1,1,24316.6,22443.75,285],[17,1,2,18697.75,18703.12,429],[17,1,3,33858.88,32418.75,212],[17,1,4,10526.31,11221.88,412],[17,2,0,39795.68,46084.5,96],[17,2,1,17207.34,19750.5,211],[17,2,2,16235.53,16458.75,357],[17,2,3,28680.95,28528.5,181],[17,2,4,9494.02,9875.25,379],[17,3,0,23736.62,29326.5,59],[17,3,1,10482.7,12568.5,118],[17,3,2,8637.99,10473.75,193],[17,3,3,15622.21,18154.5,102],[17,3,4,6088.86,6284.25,233],[18,0,0,41048.45,39690.0,94],[18,0,1,19083.79,17010.0,234],[18,0,2,15056.08,14175.0,328],[18,0,3,24630.06,24570.0,151],[18,0,4,9403.36,8505.0,383],[18,1,0,50266.92,49612.5,120],[18,1,1,23918.3,21262.5,279],[18,1,2,18344.99,17718.75,412],[18,1,3,31412.09,30712.5,202],[18,1,4,11270.32,10631.25,455],[18,2,0,42236.9,43659.0,96],[18,2,1,20119.55,18711.0,234],[18,2,2,13453.11,15592.5,298],[18,2,3,23988.2,27027.0,146],[18,2,4,9134.77,9355.5,357],[18,3,0,24985.28,27783.0,61],[18,3,1,9648.74,11907.0,115],[18,3,2,9115.56,9922.5,212],[18,3,3,14298.88,17199.0,88],[18,3,4,5073.24,5953.5,194],[19,0,0,38125.06,41013.0,90],[19,0,1,16088.03,17577.0,182],[19,0,2,16525.74,14647.5,364],[19,0,3,22590.61,25389.0,137],[19,0,4,8366.86,8788.5,345],[19,1,0,53535.01,51266.25,133],[19,1,1,20534.1,21971.25,234],[19,1,2,20884.03,18309.38,451],[19,1,3,35650.63,31736.25,230],[19,1,4,11574.75,10985.62,481],[19,2,0,44348.06,45114.3,101],[19,2,1,20855.48,19334.7,257],[19,2,2,16380.14,16112.25,376],[19,2,3,27230.81,27927.9,178],[19,2,4,10421.09,9667.35,434],[19,3,0,29192.82,28709.1,71],[19,3,1,12520.96,12303.9,141],[19,3,2,8454.41,10253.25,191],[19,3,3,15387.59,17772.3,91],[19,3,4,5783.59,6151.95,221],[20,0,0,50040.0,44982.0,114],[20,0,1,20399.04,19278.0,241],[20,0,2,16402.71,16065.0,365],[20,0,3,28382.53,27846.0,177],[20,0,4,8687.4,9639.0,342],[20,1,0,58884.45,56227.5,140],[20,1,1,23468.26,24097.5,263],[20,1,2,20275.08,20081.25,432],[20,1,3,37649.96,34807.5,228],[20,1,4,11717.92,12048.75,471],[20,2,0,48122.4,49480.2,113],[20,2,1,19506.94,21205.8,233],[20,2,2,15802.54,17671.5,337],[20,2,3,28643.76,30630.6,183],[20,2,4,9386.04,10602.9,392],[20,3,0,31294.28,31487.4,77],[20,3,1,13293.66,13494.6,156],[20,3,2,10758.92,11245.5,244],[20,3,3,17061.79,19492.2,107],[20,3,4,5599.5,6747.3,213],[21,0,0,46691.58,47628.0,116],[21,0,1,20596.6,20412.0,240],[21,0,2,17447.12,17010.0,388],[21,0,3,28735.86,29484.0,184],[21,0,4,10528.87,10206.0,427],[21,1,0,57916.73,59535.0,136],[21,1,1,24864.46,25515.0,287],[21,1,2,23001.99,21262.5,520],[21,1,3,38868.99,36855.0,238],[21,1,4,13342.83,12757.5,559],[21,2,0,48970.75,52390.8,119],[21,2,1,22934.22,22453.2,272],[21,2,2,17053.77,18711.0,378],[21,2,3,34846.89,32432.4,220],[21,2,4,10912.68,11226.6,444],[21,3,0,27651.74,33339.6,63],[21,3,1,13417.95,14288.4,155],[21,3,2,10645.28,11907.0,231],[21,3,3,18617.55,20638.8,114],[21,3,4,5984.05,7144.2,243],[22,0,0,47861.96,53802.0,115],[22,0,1,21021.91,23058.0,256],[22,0,2,19136.55,19215.0,407],[22,0,3,32696.86,33306.0,200],[22,0,4,12391.11,11529.0,507],[22,1,0,75357.99,67252.5,175],[22,1,1,31641.26,28822.5,369],[22,1,2,23715.65,24018.75,517],[22,1,3,39776.43,41632.5,251],[22,1,4,13275.02,14411.25,516],[22,2,0,60237.82,59182.2,146],[22,2,1,26176.28,25363.8,305],[22,2,2,22344.21,21136.5,505],[22,2,3,32735.91,36636.6,196],[22,2,4,11980.02,12681.9,484],[22,3,0,35627.75,37661.4,84],[22,3,1,15169.44,16140.6,175],[22,3,2,12424.3,13450.5,289],[22,3,3,22306.29,23314.2,137],[22,3,4,8126.19,8070.3,317]]};
+const MON = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+const mLabel = i => { const [y, m] = D.months[i].split("-"); return MON[+m - 1] + " " + y.slice(2); };
+const mLong = i => { const [y, m] = D.months[i].split("-"); return MON[+m - 1] + " " + y; };
+
+const nf0 = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 });
+const nf1 = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const eur = v => nf0.format(v) + " €";
+const eurC = v => Math.abs(v) >= 1e6 ? nf2.format(v / 1e6) + " Mio. €" : Math.abs(v) >= 1e4 ? nf0.format(v / 1e3) + " Tsd. €" : eur(v);
+const sign = v => (v > 0 ? "+" : v < 0 ? "−" : "±");
+const pct = v => sign(v) + nf1.format(Math.abs(v) * 100) + " %";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ---------- Zeiträume ---------- */
+const nM = D.months.length;
+const years = [...new Set(D.months.map(m => m.slice(0, 4)))].sort().reverse();
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const periods = [];
+years.forEach(y => {
+  const idx = D.months.map((m, i) => m.startsWith(y) ? i : -1).filter(i => i >= 0);
+  const full = idx.length === 12;
+  periods.push({ id: "y" + y, label: full ? y : `${y} (${mLabel(idx[0]).slice(0, 3)}–${mLabel(idx[idx.length - 1]).slice(0, 3)})`, months: idx });
+});
+if (nM >= 12) periods.push({ id: "l12", label: "Letzte 12 Monate", months: range(nM - 12, nM - 1) });
+if (nM >= 3) periods.push({ id: "l3", label: "Letzte 3 Monate", months: range(nM - 3, nM - 1) });
+periods.push({ id: "all", label: "Gesamt", months: range(0, nM - 1) });
+
+const state = { period: periods[0].id, region: null, group: null };
+
+/* ---------- Aggregation ---------- */
+function agg(monthSet, region, group) {
+  const o = { u: 0, p: 0, q: 0 };
+  for (const [m, r, g, u, p, q] of D.rows) {
+    if (!monthSet.has(m)) continue;
+    if (region !== null && r !== region) continue;
+    if (group !== null && g !== group) continue;
+    o.u += u; o.p += p; o.q += q;
+  }
+  return o;
+}
+
+/* ---------- Filterleiste ---------- */
+function seg(el, items, get, set) {
+  el.innerHTML = items.map(it => `<button type="button" data-v="${it.v}">${esc(it.label)}</button>`).join("");
+  el.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const raw = b.dataset.v; set(raw === "null" ? null : isNaN(raw) ? raw : +raw); render();
+  });
+  el._sync = () => el.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === String(get()))));
+}
+const fP = document.getElementById("f-period"), fR = document.getElementById("f-region"), fG = document.getElementById("f-group");
+seg(fP, periods.map(p => ({ v: p.id, label: p.label })), () => state.period, v => state.period = v);
+seg(fR, [{ v: null, label: "Alle" }, ...D.regions.map((n, i) => ({ v: i, label: n }))], () => state.region, v => state.region = v);
+seg(fG, [{ v: null, label: "Alle" }, ...D.groups.map((n, i) => ({ v: i, label: n }))], () => state.group, v => state.group = v);
+
+/* ---------- Tooltip ---------- */
+const tip = document.getElementById("tip");
+function showTip(html, x, y) {
+  tip.innerHTML = html; tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let left = x + 14, top = y + 14;
+  if (left + w > innerWidth - 8) left = x - w - 14;
+  if (top + h > innerHeight - 8) top = y - h - 14;
+  tip.style.left = Math.max(8, left) + "px"; tip.style.top = Math.max(8, top) + "px";
+}
+const hideTip = () => { tip.style.display = "none"; };
+const tipRows = (title, rows) => `<div class="t">${esc(title)}</div>` + rows.map(([k, v]) => `<div class="r"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("");
+
+/* ---------- Kacheln ---------- */
+function deltaHtml(cur, prev, upGood = true) {
+  if (prev == null || !prev) return "";
+  const d = cur / prev - 1, cls = (d >= 0) === upGood ? "up" : "down";
+  return `<b class="${cls}">${d >= 0 ? "▲" : "▼"} ${pct(d)}</b> ggü. Vorjahreszeitraum`;
+}
+function renderTiles(c, p) {
+  const dev = c.u - c.p, ful = c.u / c.p;
+  const price = c.u / c.q, pprice = p ? p.u / p.q : null;
+  const tiles = [
+    ["Umsatz", eurC(c.u), deltaHtml(c.u, p && p.u)],
+    ["Planerfüllung", nf1.format(ful * 100) + " %", `<b class="${dev >= 0 ? "up" : "down"}">${dev >= 0 ? "▲" : "▼"} ${sign(dev)}${eurC(Math.abs(dev))}</b> ggü. Plan`],
+    ["Absatzmenge", nf0.format(c.q) + " Stück", deltaHtml(c.q, p && p.q)],
+    ["Ø Erlös je Stück", nf2.format(price) + " €", deltaHtml(price, pprice)],
+  ];
+  document.getElementById("tiles").innerHTML = tiles.map(([l, v, d]) =>
+    `<div class="card tile"><div class="lab">${l}</div><div class="val">${v}</div><div class="delta">${d || "&nbsp;"}</div></div>`).join("");
+}
+
+/* ---------- Linienchart ---------- */
+function niceMax(v) {
+  const e = Math.pow(10, Math.floor(Math.log10(v))), f = v / e;
+  const step = f <= 1.5 ? 0.25 : f <= 3 ? 0.5 : f <= 6 ? 1 : 2;
+  return { step: step * e, max: Math.ceil(v / (step * e)) * step * e };
+}
+let trendData = [];
+function renderTrend() {
+  const el = document.getElementById("trend"), s = trendData;
+  const W = Math.max(320, el.clientWidth), H = 280, L = 62, R = 16, T = 12, B = 28;
+  const { step, max } = niceMax(Math.max(...s.map(d => Math.max(d.u, d.p))));
+  const x = i => s.length === 1 ? L + (W - L - R) / 2 : L + (W - L - R) * i / (s.length - 1);
+  const y = v => T + (H - T - B) * (1 - v / max);
+  const big = max >= 1e6;
+  const tick = v => v === 0 ? "0" : big ? nf1.format(v / 1e6) + " Mio." : nf0.format(v / 1e3) + " Tsd.";
+  let g = "";
+  for (let v = 0; v <= max + 1e-6; v += step)
+    g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(${v === 0 ? "--axis" : "--grid"})"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${tick(v)}</text>`;
+  const every = Math.ceil(s.length / Math.max(2, Math.floor((W - L - R) / 58)));
+  s.forEach((d, i) => { if ((s.length - 1 - i) % every === 0) g += `<text x="${x(i)}" y="${H - 8}" text-anchor="${i === s.length - 1 ? "end" : i === 0 ? "start" : "middle"}">${mLabel(d.m)}</text>`; });
+  const path = k => s.map((d, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(d[k]).toFixed(1)).join(" ");
+  const area = path("u") + ` L${x(s.length - 1).toFixed(1)} ${y(0)} L${x(0).toFixed(1)} ${y(0)} Z`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Liniendiagramm: Umsatz und Plan je Monat">
+    ${g}
+    <path d="${area}" fill="var(--series-wash)"/>
+    <path d="${path("p")}" fill="none" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="6 4" stroke-linecap="round"/>
+    <path d="${path("u")}" fill="none" stroke="var(--series)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <g id="cross" style="display:none">
+      <line id="cx" y1="${T}" y2="${H - B}" stroke="var(--axis)"/>
+      <circle id="cp" r="4" fill="var(--ink-2)" stroke="var(--surface)" stroke-width="2"/>
+      <circle id="cu" r="5" fill="var(--series)" stroke="var(--surface)" stroke-width="2"/>
+    </g>
+    <rect id="hit" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/>
+  </svg>`;
+  const svg = el.querySelector("svg"), cross = svg.querySelector("#cross");
+  const move = e => {
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(s.length - 1, Math.round((px - L) / ((W - L - R) / Math.max(1, s.length - 1)))));
+    const d = s[i];
+    cross.style.display = "";
+    svg.querySelector("#cx").setAttribute("x1", x(i)); svg.querySelector("#cx").setAttribute("x2", x(i));
+    svg.querySelector("#cu").setAttribute("cx", x(i)); svg.querySelector("#cu").setAttribute("cy", y(d.u));
+    svg.querySelector("#cp").setAttribute("cx", x(i)); svg.querySelector("#cp").setAttribute("cy", y(d.p));
+    showTip(tipRows(mLong(d.m), [["Umsatz", eur(d.u)], ["Plan", eur(d.p)], ["Abweichung", `${sign(d.u - d.p)}${eur(Math.abs(d.u - d.p))} (${pct(d.u / d.p - 1)})`]]), e.clientX, e.clientY);
+  };
+  svg.querySelector("#hit").addEventListener("pointermove", move);
+  svg.querySelector("#hit").addEventListener("pointerdown", move);
+  svg.addEventListener("pointerleave", () => { cross.style.display = "none"; hideTip(); });
+}
+
+/* ---------- Balken ---------- */
+function renderBars(id, names, data, selected, onPick) {
+  const el = document.getElementById(id);
+  const max = Math.max(...data.map(d => Math.max(d.u, d.p))) * 1.04;
+  const order = data.map((d, i) => i).sort((a, b) => data[b].u - data[a].u);
+  el.innerHTML = order.map(i => {
+    const d = data[i], cls = selected === null ? "" : selected === i ? " sel" : " dim";
+    return `<button type="button" class="bar-row${cls}" data-i="${i}" aria-pressed="${selected === i}">
+      <span class="name">${esc(names[i])}</span>
+      <span class="track"><span class="fill" style="width:${(d.u / max * 100).toFixed(2)}%"></span><span class="plan" style="left:${(d.p / max * 100).toFixed(2)}%"></span></span>
+      <span class="num">${eurC(d.u)}</span></button>`;
+  }).join("");
+  el.onclick = e => { const b = e.target.closest(".bar-row"); if (b) { onPick(+b.dataset.i); hideTip(); render(); } };
+  el.onpointermove = e => {
+    const b = e.target.closest(".bar-row"); if (!b) return hideTip();
+    const i = +b.dataset.i, d = data[i], tot = data.reduce((a, x) => a + x.u, 0);
+    showTip(tipRows(names[i], [["Umsatz", eur(d.u)], ["Plan", eur(d.p)], ["Abweichung", pct(d.u / d.p - 1)], ["Anteil", nf1.format(d.u / tot * 100) + " %"], ["Menge", nf0.format(d.q)]]), e.clientX, e.clientY);
+  };
+  el.onpointerleave = hideTip;
+}
+
+/* ---------- Heatmap ---------- */
+function renderHeat(ms) {
+  const cells = D.regions.map((_, r) => D.groups.map((_, g) => agg(ms, r, g)));
+  const devs = cells.map(row => row.map(c => c.u / c.p - 1));
+  const scale = Math.max(0.05, ...devs.flat().map(Math.abs));
+  let h = `<table class="heat"><thead><tr><th></th>${D.groups.map(g => `<th scope="col">${esc(g)}</th>`).join("")}</tr></thead><tbody>`;
+  D.regions.forEach((rn, r) => {
+    h += `<tr><th scope="row">${esc(rn)}</th>`;
+    D.groups.forEach((gn, g) => {
+      const d = devs[r][g], t = Math.round(Math.min(1, Math.abs(d) / scale) * 100);
+      const dim = (state.region !== null && state.region !== r) || (state.group !== null && state.group !== g);
+      h += `<td class="${dim ? "dim" : ""}" data-r="${r}" data-g="${g}" style="background:color-mix(in oklab, var(${d >= 0 ? "--div-pos" : "--div-neg"}) ${t}%, var(--div-mid))">${pct(d)}</td>`;
+    });
+    h += "</tr>";
+  });
+  const el = document.getElementById("heat");
+  el.innerHTML = h + "</tbody></table>";
+  el.onpointermove = e => {
+    const td = e.target.closest("td"); if (!td) return hideTip();
+    const r = +td.dataset.r, g = +td.dataset.g, c = cells[r][g];
+    showTip(tipRows(`${D.regions[r]} · ${D.groups[g]}`, [["Umsatz", eur(c.u)], ["Plan", eur(c.p)], ["Abweichung", `${sign(c.u - c.p)}${eur(Math.abs(c.u - c.p))}`], ["in Prozent", pct(c.u / c.p - 1)]]), e.clientX, e.clientY);
+  };
+  el.onpointerleave = hideTip;
+}
+
+/* ---------- Tabelle ---------- */
+function renderTable(s, tot) {
+  const row = (l, d, tag = "td") => `<tr><${tag}>${l}</${tag}><td>${eur(d.u)}</td><td>${eur(d.p)}</td><td>${sign(d.u - d.p)}${eur(Math.abs(d.u - d.p))}</td><td>${pct(d.u / d.p - 1)}</td><td>${nf0.format(d.q)}</td><td>${nf2.format(d.u / d.q)} €</td></tr>`;
+  document.getElementById("table").innerHTML = `<table class="data"><thead><tr><th>Monat</th><th>Umsatz</th><th>Plan</th><th>Abweichung</th><th>Abw. %</th><th>Menge</th><th>Ø Erlös/Stück</th></tr></thead>
+    <tbody>${s.map(d => row(mLong(d.m), d)).join("")}</tbody><tfoot>${row("Summe", tot)}</tfoot></table>`;
+}
+
+/* ---------- Render ---------- */
+function render() {
+  [fP, fR, fG].forEach(f => f._sync());
+  const per = periods.find(p => p.id === state.period);
+  const ms = new Set(per.months);
+  const prevOk = per.months.every(m => m - 12 >= 0);
+  const prevMs = prevOk ? new Set(per.months.map(m => m - 12)) : null;
+
+  const cur = agg(ms, state.region, state.group);
+  const prev = prevMs ? agg(prevMs, state.region, state.group) : null;
+  renderTiles(cur, prev);
+
+  trendData = per.months.map(m => ({ m, ...agg(new Set([m]), state.region, state.group) }));
+  renderTrend();
+
+  renderBars("bars-region", D.regions, D.regions.map((_, r) => agg(ms, r, state.group)), state.region, i => state.region = state.region === i ? null : i);
+  renderBars("bars-group", D.groups, D.groups.map((_, g) => agg(ms, state.region, g)), state.group, i => state.group = state.group === i ? null : i);
+  renderHeat(ms);
+  renderTable(trendData, cur);
+
+  const scope = [state.region !== null ? "Region " + D.regions[state.region] : "alle Regionen", state.group !== null ? D.groups[state.group] : "alle Produktgruppen"].join(" · ");
+  document.getElementById("subtitle").textContent = `${mLong(per.months[0])} – ${mLong(per.months[per.months.length - 1])} · ${scope}`;
+}
+document.getElementById("foot").textContent = `Datenbasis: ${D.rows.length} Zeilen, ${mLong(0)} bis ${mLong(nM - 1)}, ${D.regions.length} Regionen, ${D.groups.length} Produktgruppen. Alle Daten sind in dieser Datei eingebettet.`;
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(renderTrend, 80); });
+render();
+</script>
+</body>
+</html>

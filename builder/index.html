@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Style Builder</title>
+<meta name="description" content="A style builder for HTML dashboards: pick a preset, tune colors for light and dark mode, fonts, sizes, spacing, corners, chart rules, number format and page layout, and watch a live preview on a sales dashboard with made-up sample data. Export CSS tokens, a filled-in decision form and a ready-to-upload Claude skill as a ZIP.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link id="gf" rel="stylesheet" href="">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#101010);--pane:light-dark(#ffffff,#181818);--ink:light-dark(#151515,#ececec);--mute:light-dark(#5d5d5d,#a5a5a5);--ln:light-dark(#dcdcd8,#323232);--hi:light-dark(#151515,#ececec)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);min-height:100vh}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static!important;height:auto!important}}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--pane);border-right:1px solid var(--ln);padding:16px}
+.side h1{font-size:22px;margin:0 0 4px}
+.side>p{color:var(--mute);margin:0 0 12px;font-size:14px}
+.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.ps{border:1px solid var(--ln);border-radius:8px;background:var(--pane);color:var(--ink);padding:8px;text-align:left;cursor:pointer;font:inherit;min-height:44px}
+.ps[aria-pressed=true]{outline:2px solid var(--hi);outline-offset:1px}
+.ps b{display:block;font-size:14px}.ps span{display:flex;gap:3px;margin-top:4px}.ps i{width:14px;height:14px;border-radius:3px;border:1px solid rgb(0 0 0/.1)}
+details.g{border-top:1px solid var(--ln)}
+details.g summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px);gap:8px;align-items:center;margin:0 0 8px;font-size:14px}
+.row input[type=color]{width:100%;height:36px;border:1px solid var(--ln);border-radius:6px;background:none;padding:2px}
+.row select,.row input[type=number],.row input[type=text]{font:inherit;font-size:16px;width:100%;padding:6px 8px;border:1px solid var(--ln);border-radius:6px;background:var(--pane);color:var(--ink);min-height:36px}
+.row input[type=range]{width:100%}
+.row input[type=checkbox]{width:20px;height:20px;justify-self:start}
+.row output{font-size:12px;color:var(--mute)}
+.seg{display:flex;border:1px solid var(--ln);border-radius:8px;overflow:hidden;margin:4px 0 12px}
+.seg button{flex:1;border:0;background:none;color:var(--ink);font:inherit;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--hi);color:var(--pane)}
+.why{font-size:12px;color:var(--mute);margin:-4px 0 10px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--hi);background:var(--hi);color:var(--pane);border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer}
+.btn.gh{background:none;color:var(--ink)}
+.bar2{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+:focus-visible{outline:2px solid #2b6cb0;outline-offset:2px}
+.main{padding:16px clamp(12px,3vw,32px)}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.top .seg{margin:0;min-width:220px}
+.exp{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.exp section{background:var(--pane);border:1px solid var(--ln);border-radius:8px;padding:14px}
+.exp h2{font-size:16px;margin:0 0 6px}
+pre{background:var(--bg);border-radius:6px;padding:10px;font-size:12px;max-height:260px;overflow:auto;margin:6px 0;white-space:pre}
+textarea{width:100%;min-height:80px;font:12px ui-monospace,monospace;border:1px solid var(--ln);border-radius:6px;background:var(--bg);color:var(--ink);padding:8px}
+.msg{font-size:13px;color:var(--mute);min-height:1.4em}
+/* ===== Preview: reads tokens only ===== */
+.pv{font-family:var(--f-text);font-size:var(--s-text);line-height:var(--lh);background:var(--c-page);color:var(--c-t1);padding:calc(var(--u)*6);border-radius:var(--r);border:1px solid var(--c-line)}
+.pv .in{max-width:var(--maxw);margin:0 auto}
+.pv .hd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:calc(var(--u)*2) calc(var(--u)*6);margin-bottom:calc(var(--u)*4)}
+.pv .brand{display:flex;align-items:center;gap:calc(var(--u)*2);margin-bottom:calc(var(--u)*4);font:var(--w-head) 16px var(--f-head);color:var(--c-t1)}
+.pv .brand img{height:32px;width:auto;display:block}
+.pv .brand .wm{font:800 20px/1 var(--f-head);letter-spacing:-.02em}
+.pv .brand .mk{width:32px;height:32px;border-radius:var(--r);background:var(--c-p);color:var(--c-onp);display:grid;place-items:center;font-size:13px}
+.pv h2{font:var(--w-head) var(--s-title)/1.1 var(--f-head);margin:0;letter-spacing:var(--t-head)}
+.pv h2.acc::after{content:"";display:block;width:40px;height:2px;background:var(--c-acc2);margin-top:calc(var(--u)*3)}
+.pv .sub{color:var(--c-t2);margin:calc(var(--u)*2) 0 0;max-width:70ch}
+.pv .meta{color:var(--c-t2);font-size:var(--s-label);text-align:right}
+.pv .lbl,.pv .card h3,.pv th,.pv .kpi .l{font-family:var(--f-text);font-size:var(--s-label);font-weight:600;color:var(--c-t2);text-transform:var(--caps);letter-spacing:var(--track);margin:0}
+.pv .card h3{margin-bottom:calc(var(--u)*1)}
+.pv .ban{border:1px solid var(--c-warn);background:var(--c-warnbg);color:var(--c-t1);border-radius:var(--r);padding:calc(var(--u)*2) calc(var(--u)*3);margin-bottom:calc(var(--u)*4);font-size:var(--s-label)}
+.pv .ban b{color:var(--c-warn);margin-right:8px;text-transform:var(--caps);letter-spacing:var(--track)}
+.pv .flt{display:flex;flex-wrap:wrap;gap:calc(var(--u)*3);align-items:center;margin-bottom:calc(var(--u)*4)}
+.pv .flt select{font:inherit;color:var(--c-t1);background:var(--c-card);border:var(--bw) solid var(--c-line);border-radius:var(--r);padding:calc(var(--u)*2) calc(var(--u)*3);min-height:44px;font-size:16px}
+.pv .grid{display:grid;gap:calc(var(--u)*4);margin-bottom:calc(var(--u)*4)}
+.pv .k4{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.pv .c2{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+@container (max-width:700px){.pv .c2{grid-template-columns:minmax(0,1fr)}}
+.wrap{container-type:inline-size}
+.pv .card{background:var(--card-bg);border:var(--bw) solid var(--c-line);border-radius:var(--r);padding:calc(var(--u)*4);box-shadow:var(--shadow)}
+.pv .kpi .v{font:var(--w-num) var(--s-kpi)/1.15 var(--f-num);font-variant-numeric:tabular-nums;margin:calc(var(--u)*1) 0;color:var(--c-kpi)}
+.pv .kpi.first{border-left:var(--kline) solid var(--c-p)}
+.pv .dl{color:var(--c-t2);font-size:var(--s-label)}
+.pv .up{color:var(--c-good)}.pv .dn{color:var(--c-bad)}
+.pv .hint{color:var(--c-t2);font-size:var(--s-label);margin:0 0 calc(var(--u)*3)}
+.pv .leg{display:flex;gap:calc(var(--u)*4);font-size:var(--s-label);color:var(--c-t2);margin-bottom:calc(var(--u)*2)}.pv .leg i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.pv .bars{display:grid;gap:calc(var(--u)*2)}
+.pv .br{display:grid;grid-template-columns:56px minmax(0,1fr);gap:calc(var(--u)*2);align-items:center;font-size:var(--s-label)}
+.pv .br .t{position:relative;height:calc(var(--u)*7)}
+.pv .br .f{height:100%;background:var(--c-grey);border-radius:0 var(--rb) var(--rb) 0;transition:background .15s}
+.pv .br.hl .f{background:var(--c-p)}
+.pv.hov .br:hover .f,.pv.hov .br:focus-visible .f{background:var(--c-p)}
+.pv .br .n{position:absolute;top:50%;transform:translateY(-50%);font:var(--w-num) var(--s-label) var(--f-num);font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:6px}
+.pv svg{display:block;width:100%;height:260px;overflow:visible}
+.pv svg text{font:400 11px var(--f-num);fill:var(--c-t2)}
+.pv svg .gl{stroke:var(--c-gridl)}
+.pv table{width:100%;border-collapse:collapse}
+.pv th,.pv td{padding:calc(var(--u)*2);border-bottom:1px solid var(--c-line);text-align:right}
+.pv th:first-child,.pv td:first-child{text-align:left}
+.pv td{font-family:var(--f-num);font-variant-numeric:tabular-nums}.pv td:first-child{font-family:var(--f-text)}
+.pv .ft{margin-top:calc(var(--u)*4);color:var(--c-t2);font-size:var(--s-label);display:grid;gap:4px}
+.tip{position:fixed;pointer-events:none;background:#fff;color:#111;border:1px solid #ccc;border-radius:6px;padding:6px 10px;font-size:13px;display:none;z-index:9;box-shadow:0 2px 8px rgb(0 0 0/.15)}
+.pv.an .ln{stroke-dasharray:1;stroke-dashoffset:1;animation:sb-draw var(--am) ease-out forwards}
+.pv.an .ln.py{animation-duration:calc(var(--am)*.8)}
+.pv.an .pt,.pv.an .vl,.pv.an .br .n{opacity:0;animation:sb-fade .3s ease-out var(--am) forwards}
+.pv.an .br .f{transform-origin:left;animation:sb-grow var(--am) cubic-bezier(.2,.7,.2,1) both}
+.pv .bbgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:calc(var(--u)*4)}.pv .bb.wide{grid-column:1/-1}
+.pv .bbh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}.pv .bbh code{font-size:11px;color:var(--c-t2)}
+.pv .bseg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:calc(var(--u)*3)}.pv .bseg button{font:13px var(--f-text);border:1px solid var(--c-line);background:none;color:var(--c-t1);border-radius:999px;padding:4px 10px;min-height:32px;cursor:pointer}.pv .bseg button[aria-pressed=true]{background:var(--c-t1);color:var(--c-page);border-color:var(--c-t1)}
+.pv .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-weight:600}.pv .badge.up{background:color-mix(in srgb,var(--c-good) 14%,transparent)}.pv .badge.dn{background:color-mix(in srgb,var(--c-bad) 14%,transparent)}.pv .ref{color:var(--c-t2)}
+.pv .spk{display:block;width:100%;height:36px;margin-top:8px}.pv .per{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px;font-size:var(--s-label)}.pv .per .l{display:block}
+.pv .b1,.pv .b2{font:600 15px var(--f-text);min-height:44px;padding:0 calc(var(--u)*4);border-radius:var(--r);cursor:pointer;border:var(--bw) solid var(--c-p)}.pv .b1{background:var(--c-p);color:var(--c-onp)}.pv .b2{background:none;color:var(--c-t1);border-color:var(--c-line)}.pv .b1:hover{filter:brightness(1.15)}.pv .b2:hover{border-color:var(--c-t2)}.pv button:disabled{opacity:.4;cursor:not-allowed}
+.pv .chkb{display:flex;gap:8px;align-items:center;min-height:44px}.pv .chkb input{width:20px;height:20px;accent-color:var(--c-p)}
+.pv :focus-visible{outline:2px solid var(--c-p);outline-offset:2px}
+.pv .tabs{display:flex;gap:calc(var(--u)*1)}.pv .tabs button{font:600 15px var(--f-text);background:none;border:0;color:var(--c-t2);min-height:44px;padding:0 calc(var(--u)*3);cursor:pointer}
+.pv .tabs.underline{border-bottom:1px solid var(--c-line)}.pv .tabs.underline button[aria-selected=true]{color:var(--c-t1);box-shadow:inset 0 -2px var(--c-p)}
+.pv .tabs.pill{border:1px solid var(--c-line);border-radius:var(--r);padding:3px;display:inline-flex}.pv .tabs.pill button{border-radius:calc(var(--r) - 2px)}.pv .tabs.pill button[aria-selected=true]{background:var(--c-p);color:var(--c-onp)}
+.pv.an .gb{transform-box:fill-box;transform-origin:bottom;animation:sb-grow-y var(--am) cubic-bezier(.2,.7,.2,1) both}@keyframes sb-grow-y{from{transform:scaleY(0)}}
+@keyframes sb-draw{to{stroke-dashoffset:0}}@keyframes sb-grow{from{transform:scaleX(0)}}@keyframes sb-fade{to{opacity:1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.pv.an .ln{stroke-dasharray:none}.pv.an .pt,.pv.an .vl,.pv.an .br .n{opacity:1}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side" id="side">
+ <h1>Style Builder</h1>
+ <p>Pick a style, adjust it, export it as tokens, rules and a Claude skill. Every change shows up right away in the sample dashboard.</p>
+ <div class="presets" id="presets"></div>
+ <div id="ctrls"></div>
+</aside>
+<main class="main">
+ <div class="top">
+  <div class="seg" role="group" aria-label="Preview"><button type="button" id="vl" aria-pressed="true">View light</button><button type="button" id="vd" aria-pressed="false">View dark</button></div>
+  <div class="seg" role="group" aria-label="View"><button type="button" id="tdash" aria-pressed="true">Dashboard</button><button type="button" id="tbb" aria-pressed="false">Components</button></div>
+  <div class="seg" role="group" aria-label="Width"><button type="button" id="wd" aria-pressed="true">Desktop</button><button type="button" id="wm" aria-pressed="false">Phone</button></div>
+ </div>
+ <div class="wrap" id="wrap"><div class="pv" id="pv"></div><div class="pv" id="pvb" hidden></div></div>
+ <div class="exp">
+  <section style="grid-column:1/-1"><h2>Export as a Claude skill</h2><p class="msg" style="color:var(--ink)">The skill contains SKILL.md with precedence rules, tokens, layout rules and a checklist, plus extra files for charts, KPI tiles, tables and filters, and your logo. In claude.ai, upload the ZIP under Settings, Capabilities, Skills and switch it on. From then on Claude builds every dashboard in this style.</p><div class="bar2"><label class="row" style="grid-template-columns:auto minmax(0,260px);margin:0"><span>Skill name</span><input type="text" id="sname" value=""></label><button class="btn" type="button" id="zip">Download skill as ZIP</button></div><p class="msg" id="zmsg"></p><details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">Show the skill files and copy them one by one</summary><div id="files"></div></details></section>
+  <section><h2>CSS tokens (light and dark)</h2><pre id="xcss"></pre><div class="bar2"><button class="btn" type="button" data-copy="xcss">Copy CSS</button></div></section>
+  <section><h2>Decision form, filled in</h2><pre id="xb"></pre><div class="bar2"><button class="btn" type="button" data-copy="xb">Copy form</button></div></section>
+  <section><h2>Style file</h2><p class="msg">To back up or share your settings. Paste it back here later, or hand it to Claude.</p><pre id="xjson"></pre><div class="bar2"><button class="btn" type="button" data-copy="xjson">Copy style</button></div>
+   <textarea id="imp" placeholder="Paste a style file here"></textarea><div class="bar2"><button class="btn gh" type="button" id="impb">Load style</button><button class="btn gh" type="button" id="rst">Reset to preset</button></div><p class="msg" id="msg"></p></section>
+ </div>
+</main>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+{
+const DATA={"North":{"2025":[[86940,90200,949],[85603,85800,909],[99916,101200,1077],[103802,107800,1136],[111073,110000,1188],[109397,104500,1151],[97120,99000,1021],[103741,102300,1092],[114157,112200,1249],[121464,118800,1215],[134430,134200,1405],[151721,154000,1680]],"2026":[[101029,94710,1076],[88548,90090,943],[101530,106260,1120],[115752,113190,1232],[120880,115500,1227],[115248,109725,1275],[109222,103950,1190],[101696,107415,1118],[123912,117810,1239],[124000,124740,1355],[133108,140910,1485],[0,0,0]]},"South":{"2025":[[112683,112750,1199],[104110,107250,1090],[127517,126500,1398],[138224,134750,1524],[139357,137500,1462],[132731,130625,1473],[124966,123750,1274],[124378,127875,1285],[151070,140250,1641],[152231,148500,1579],[170215,167750,1773],[196737,192500,2087]],"2026":[[119648,118388,1326],[125000,112612,1317],[137061,132825,1440],[140620,141488,1418],[152882,144375,1661],[139496,137156,1459],[135213,129938,1468],[142179,134269,1529],[151996,147262,1534],[157995,155925,1740],[183766,176138,1828],[0,0,0]]},"West":{"2025":[[103077,99220,1096],[100110,94380,1012],[111203,111320,1207],[119928,118580,1335],[120727,121000,1317],[109912,114950,1161],[113135,108900,1245],[110497,112530,1184],[126009,123420,1297],[124500,130680,1308],[156187,147620,1616],[167078,169400,1834]],"2026":[[92529,104181,995],[88599,99099,995],[113525,116886,1230],[118222,124509,1188],[116920,127050,1294],[111414,120698,1224],[108933,114345,1131],[119236,118156,1346],[121462,129591,1258],[134718,137214,1433],[153474,155001,1636],[0,0,0]]},"East":{"2025":[[63018,63140,688],[63861,60060,665],[66156,70840,731],[69757,75460,728],[72845,77000,774],[72625,73150,785],[70075,69300,741],[70663,71610,717],[81288,78540,862],[80136,83160,878],[97132,93940,1010],[103657,107800,1132]],"2026":[[56728,66297,605],[56754,63063,608],[71996,74382,717],[73135,79233,773],[76301,80850,817],[64568,76808,705],[63122,72765,670],[71339,75190,715],[78008,82467,797],[76317,87318,806],[93654,98637,1002],[0,0,0]]}};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FONTS={'System':['system-ui,-apple-system,"Segoe UI",sans-serif',null],'Inter':['"Inter",Arial,sans-serif','Inter:wght@400;500;600;700;800'],'Source Sans 3':['"Source Sans 3",Arial,sans-serif','Source+Sans+3:wght@400;600;700'],'IBM Plex Sans':['"IBM Plex Sans",Arial,sans-serif','IBM+Plex+Sans:wght@400;500;600;700'],'Archivo':['"Archivo",Arial,sans-serif','Archivo:wght@400;600;800'],'Manrope':['"Manrope",Arial,sans-serif','Manrope:wght@400;600;800'],'Red Hat Text':['"Red Hat Text",Arial,sans-serif','Red+Hat+Text:wght@400;600'],'Red Hat Display':['"Red Hat Display",Arial,sans-serif','Red+Hat+Display:wght@400;700;900'],'Source Serif 4':['"Source Serif 4",Georgia,serif','Source+Serif+4:opsz,wght@8..60,400;8..60,600'],'Newsreader':['"Newsreader",Georgia,serif','Newsreader:opsz,wght@6..72,400;6..72,600'],'Fraunces':['"Fraunces",Georgia,serif','Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800'],'Libre Caslon Text':['"Libre Caslon Text",Georgia,serif','Libre+Caslon+Text:wght@400;700'],'IBM Plex Mono':['"IBM Plex Mono",ui-monospace,monospace','IBM+Plex+Mono:wght@400;500;600'],'JetBrains Mono':['"JetBrains Mono",ui-monospace,monospace','JetBrains+Mono:wght@400;500;700'],'Roboto Mono':['"Roboto Mono",ui-monospace,monospace','Roboto+Mono:wght@400;500;700']};
+const COL=[['p','Accent','highlight, current year'],['page','Page','background of the whole page'],['card','Card','surface of the tiles'],['t1','Text','headings and values'],['t2','Muted text','labels, axes, hints'],['kpi','KPI value','big numbers in tiles'],['line','Border','hairlines and borders'],['grey','Neutral bar','bars without highlight'],['py','Previous year','comparison series'],['gridl','Grid line','helper lines in charts'],['good','Good','growth, above plan'],['bad','Bad','decline, below plan'],['warn','Warning','banner border and label'],['warnbg','Warning surface','banner background'],['onp','Text on accent','text on accent surfaces'],['acc2','Brand accent','logo accent, title rule']];
+const base={light:{page:'#ffffff',card:'#ffffff',t1:'#161616',t2:'#5a5a5a',kpi:'#161616',line:'#e2e2e2',grey:'#b4b4b4',py:'#c6c6c6',gridl:'#eeeeee',good:'#1e7b34',bad:'#c0262d',warn:'#9a6a00',warnbg:'#fff7e0',onp:'#ffffff',acc2:''},dark:{page:'#121212',card:'#1b1b1b',t1:'#efefef',t2:'#a8a8a8',kpi:'#efefef',line:'#333333',grey:'#5e5e5e',py:'#6c6c6c',gridl:'#262626',good:'#4caf6a',bad:'#ef5a5f',warn:'#e0b040',warnbg:'#2e2610',onp:'#111111',acc2:''}};
+const mk=(o,l,d)=>({...o,light:{...base.light,...l},dark:{...base.dark,...d}});
+const D={fHead:'Inter',wHead:700,tHead:0,fNum:'Inter',wNum:600,fText:'Inter',sTitle:30,sKpi:30,sText:15,sLabel:13,lh:1.5,caps:false,track:0,u:4,r:8,rb:4,bw:1,shadow:false,cardTint:false,accLine:false,cmp:{kpi:'delta',delta:'text',bcy:'grouped',tabs:'underline'},kline:0,maxw:1200,values:'all',hl:'hover',lineW:2.5,points:true,grid:true,pyDash:false,symbols:true,loc:'en-US',cur:'€',unit:'K',dec:1,date:'MMM D, YYYY',banner:true,filter:true,footer:true,anim:true,animMs:900,brand:'Prompt & Practice',logo:''};
+const PRE={
+ pp:mk({...D,name:'Prompt & Practice',fHead:'Inter',wHead:800,tHead:-.02,fNum:'Inter',wNum:700,fText:'Inter',sTitle:40,sKpi:28,caps:true,track:.06,sLabel:11,r:4,rb:2,cardTint:true,accLine:true,kline:0},{p:'#14161c',page:'#f4f1ea',card:'#fbf9f4',t1:'#14161c',kpi:'#14161c',t2:'#5b5d63',line:'#dedad0',grey:'#b9b6ad',py:'#cbc7bd',gridl:'#e8e4da',acc2:'#e8795a',warnbg:'#fbf3df'},{p:'#f4f1ea',page:'#14161c',card:'#1b1e25',t1:'#f4f1ea',kpi:'#f4f1ea',t2:'#a9abb2',line:'#2c3039',grey:'#555a66',py:'#626774',gridl:'#23272f',acc2:'#e8795a',onp:'#14161c'}),
+ redaktion:mk({...D,name:'Editorial',fHead:'Source Serif 4',wHead:400,fNum:'Source Sans 3',fText:'Source Sans 3',sTitle:40,caps:true,track:.08,sLabel:11,r:2,rb:0,cardTint:true,accLine:true,kline:2},{p:'#1f3a5f',card:'#fbfbfa'},{p:'#8fb0da'}),
+ swiss:mk({...D,name:'Swiss grid',fHead:'Archivo',wHead:800,tHead:-.02,fNum:'Archivo',wNum:800,fText:'Archivo',sTitle:44,sKpi:36,r:0,rb:0,bw:2,line:'#111'},{p:'#111111',line:'#111111',grey:'#bdbdbd'},{p:'#f2f2f2',line:'#f2f2f2',onp:'#111111'}),
+ ruhig:mk({...D,name:'Calm and round',fHead:'Manrope',wHead:800,fNum:'Manrope',wNum:800,fText:'Inter',r:14,rb:6,shadow:true,bw:0},{p:'#2f6f5e',page:'#f6f6f3'},{p:'#6cc0a6'}),
+ daten:mk({...D,name:'Data lab',fHead:'IBM Plex Sans',wHead:600,fNum:'IBM Plex Mono',wNum:500,fText:'IBM Plex Sans',sTitle:26,sKpi:28,caps:true,track:.04,sLabel:11,r:4,rb:2,values:'last',date:'YYYY-MM-DD'},{p:'#4b3fbf'},{p:'#9d94f0'}),
+ warm:mk({...D,name:'Warm classic',fHead:'Fraunces',wHead:600,fNum:'Inter',fText:'Inter',sTitle:38,r:6,accLine:true},{p:'#7a3e14',page:'#fffdf9',card:'#ffffff'},{p:'#e0a070'}),
+ nacht:mk({...D,name:'Night first',fHead:'Red Hat Display',wHead:900,fNum:'JetBrains Mono',wNum:500,fText:'Red Hat Text',sTitle:34,r:10,rb:3,grid:false,pyDash:true},{p:'#0b6e99'},{p:'#38bdf8',page:'#0b0f14',card:'#121821',line:'#22303f'})
+};
+let animNow=true,animT=0,S=JSON.parse(JSON.stringify(PRE.pp)),cur='pp',view='light',mob=false;
+try{const s=localStorage.getItem('sb-style-en');if(s){S={...S,...JSON.parse(s)};cur=S._preset||''}}catch(e){}
+const hot=window.claude?.hot;
+const save=()=>{try{localStorage.setItem('sb-style-en',JSON.stringify(S))}catch(e){}};
+
+// ---------- Controls ----------
+const G=[
+ ['Colors',()=>`<div class="seg" role="group" aria-label="Color set"><button type="button" data-cs="light" aria-pressed="${view==='light'}">Edit light</button><button type="button" data-cs="dark" aria-pressed="${view==='dark'}">Edit dark</button></div>`+COL.map(([k,n,w])=>`<label class="row"><span>${n}<br><output>${w}</output></span><input type="color" data-c="${k}" value="${S[view][k]}"></label>`).join('')],
+ ['Fonts',()=>sel('fHead','Headings',Object.keys(FONTS))+sel('wHead','Heading weight',[300,400,500,600,700,800,900])+num('tHead','Heading letter spacing (em)',-.05,.1,.01)+sel('fNum','Numbers',Object.keys(FONTS))+sel('wNum','Number weight',[400,500,600,700,800])+sel('fText','Body text and labels',Object.keys(FONTS))+'<p class="why">Numbers always use equal-width (tabular) digits so columns line up.</p>'],
+ ['Sizes and labels',()=>rng('sTitle','Title',20,56,1,'px')+rng('sKpi','KPI value',20,48,1,'px')+rng('sText','Text',13,18,1,'px')+rng('sLabel','Label',10,14,1,'px')+rng('lh','Line height',1.2,1.8,.05,'')+chk('caps','Labels in capitals')+num('track','Label letter spacing (em)',0,.15,.01)],
+ ['Layout',()=>sel('u','Spacing grid',[4,8],'px')+rng('r','Card corner radius',0,20,1,'px')+rng('rb','Bar corner radius',0,8,1,'px')+rng('bw','Border width',0,2,1,'px')+chk('shadow','Shadow instead of border only')+chk('cardTint','Slightly tinted cards (card color)')+chk('accLine','Short rule under the title')+rng('kline','Accent edge on first KPI',0,4,1,'px')+rng('maxw','Maximum width',960,1440,20,'px')],
+ ['Charts',()=>sel('hl','Bar highlight',[['hover','Grey, accent on hover'],['max','Largest value in accent'],['all','All bars in accent']])+sel('values','Values on data points',[['all','On every point'],['last','Last point only'],['none','None, tooltip only']])+rng('lineW','Line width',1,4,.5,'px')+chk('points','Dots on the line')+chk('grid','Grid lines')+chk('pyDash','Previous year dashed')+chk('symbols','Good and bad with ▲▼')+'<p class="why">Tooltips are always on, and so is a legend from two series up.</p>'],
+ ['Numbers and dates',()=>sel('loc','Number format',[['en-US','1,234.5 (en-US)'],['en-GB','1,234.5 (en-GB)'],['de-DE','1.234,5 (de-DE)']])+sel('cur','Currency',['€','$','£'])+sel('unit','Large amounts in',[['K','Thousands'],['M','Millions']])+sel('dec','Decimals for percentages',[0,1,2])+sel('date','Date format',['MMM D, YYYY','D MMM YYYY','MM/DD/YYYY','DD.MM.YYYY','YYYY-MM-DD'])],
+ ['Animation',()=>chk('anim','Build charts on load')+rng('animMs','Duration',300,1500,100,' ms')+'<div class="bar2"><button class="btn gh" type="button" id="replay">Play animation</button></div><p class="why">Lines draw from left to right, bars grow from the axis. Only once on load, never when filtering. Anyone who has “Reduce motion” turned on in their system sees no animation.</p>'],
+ ['Page layout and logo',()=>`<label class="row"><span>Brand name</span><input type="text" data-k="brand" value="${esc(S.brand)}"></label><label class="row"><span>Logo (PNG, SVG)</span><input type="file" id="logo" accept="image/png,image/svg+xml,image/jpeg,image/webp"></label>${S.logo?'<div class="bar2"><button class="btn gh" type="button" id="nologo">Remove logo</button></div>':''}`+chk('banner','Sample data banner')+chk('filter','Filter row')+chk('footer','Footer with source and definitions')]
+];
+function sel(k,n,opts,suf=''){return `<label class="row"><span>${n}</span><select data-k="${k}">${opts.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o+(suf?' '+suf:'')];return `<option value="${v}"${String(S[k])===String(v)?' selected':''}>${t}</option>`}).join('')}</select></label>`}
+function rng(k,n,a,b,s,u){return `<label class="row"><span>${n} <output id="o-${k}">${S[k]}${u}</output></span><input type="range" data-k="${k}" data-u="${u}" min="${a}" max="${b}" step="${s}" value="${S[k]}"></label>`}
+function num(k,n,a,b,s){return `<label class="row"><span>${n}</span><input type="number" data-k="${k}" min="${a}" max="${b}" step="${s}" value="${S[k]}"></label>`}
+function chk(k,n){return `<label class="row"><span>${n}</span><input type="checkbox" data-k="${k}"${S[k]?' checked':''}></label>`}
+const open=new Set(['Colors']);
+function ctrls(){
+ $('ctrls').innerHTML=G.map(([t,f])=>`<details class="g"${open.has(t)?' open':''} data-t="${t}"><summary>${t}</summary>${f()}</details>`).join('');
+ $('presets').innerHTML=Object.entries(PRE).map(([k,p])=>`<button class="ps" type="button" data-p="${k}" aria-pressed="${cur===k}"><b>${p.name}</b><span><i style="background:${p.light.p}"></i><i style="background:${p.light.page}"></i><i style="background:${p.dark.page}"></i><i style="background:${p.dark.p}"></i></span></button>`).join('');
+}
+$('side').addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.t)d.open?open.add(d.dataset.t):open.delete(d.dataset.t)},true);
+$('side').addEventListener('input',e=>{
+ const x=e.target;
+ if(x.dataset.c){S[view][x.dataset.c]=x.value;cur='';}
+ else if(x.dataset.k){const k=x.dataset.k;S[k]=x.type==='checkbox'?x.checked:(x.type==='range'||x.type==='number'||typeof D[k]==='number')?+x.value:x.value;if(x.type==='range')$('o-'+k).textContent=x.value+x.dataset.u;cur='';}
+ else return;
+ if(x.dataset.k==='anim'||x.dataset.k==='animMs')animNow=true;
+ document.querySelectorAll('.ps').forEach(b=>b.setAttribute('aria-pressed','false'));
+ apply();
+});
+$('side').addEventListener('change',e=>{
+ if(e.target.id!=='logo')return;const f=e.target.files[0];if(!f)return;
+ if(f.size>400000){$('msg').textContent='Please keep the logo under 400 KB.';return}
+ const rd=new FileReader();rd.onload=()=>{S.logo=rd.result;ctrls();apply()};rd.readAsDataURL(f);
+});
+$('side').addEventListener('click',e=>{
+ const p=e.target.closest('[data-p]'),cs=e.target.closest('[data-cs]');
+ if(p){const keep={brand:S.brand,logo:S.logo};S={...JSON.parse(JSON.stringify(PRE[p.dataset.p])),...keep};cur=p.dataset.p;animNow=true;ctrls();apply()}
+ if(e.target.id==='replay'){animNow=true;apply()}
+ if(cs){view=cs.dataset.cs;ctrls();apply()}
+ if(e.target.id==='nologo'){S.logo='';ctrls();apply()}
+});
+const segs=(a,b,on)=>{$(a).setAttribute('aria-pressed',on);$(b).setAttribute('aria-pressed',!on)};
+$('vl').onclick=()=>{view='light';ctrls();apply()};$('vd').onclick=()=>{view='dark';ctrls();apply()};
+$('wd').onclick=()=>{mob=false;apply()};$('wm').onclick=()=>{mob=true;apply()};
+
+// ---------- Format ----------
+const isDe=()=>S.loc==='de-DE';
+const nf=(v,d=0)=>v.toLocaleString(S.loc,{minimumFractionDigits:d,maximumFractionDigits:d});
+const unitLabel=()=>isDe()?(S.unit==='M'?'Mio. ':'Tsd. ')+S.cur:S.cur+S.unit;
+const money=(s)=>isDe()?s+' '+unitLabel():S.cur+s+S.unit;
+const big=v=>S.unit==='M'?money(nf(v/1e6,2)):money(nf(Math.round(v/1000)));
+const axis=v=>S.unit==='M'?nf(v/1e6,1):nf(Math.round(v/1000));
+const pct=v=>(v>=0?'+':'−')+nf(Math.abs(v),+S.dec)+(isDe()?' %':'%');
+const cash=(v,d=2)=>isDe()?nf(v,d)+' '+S.cur:S.cur+nf(v,d);
+const dt=()=>({'MMM D, YYYY':'Nov 30, 2026','D MMM YYYY':'30 Nov 2026','MM/DD/YYYY':'11/30/2026','DD.MM.YYYY':'30.11.2026','YYYY-MM-DD':'2026-11-30'})[S.date]||'2026-11-30';
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'];
+const regs=Object.keys(DATA);
+const sum=(rs,y)=>{const o=Array.from({length:11},()=>[0,0,0]);for(const r of rs)DATA[r][y].slice(0,11).forEach((m,i)=>m.forEach((v,j)=>o[i][j]+=v));return o};
+const tot=a=>a.reduce((s,m)=>[s[0]+m[0],s[1]+m[1],s[2]+m[2]],[0,0,0]);
+const tip=$('tip');
+const showTip=(e,h)=>{tip.innerHTML=h;tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-220)+'px';tip.style.top=e.clientY+14+'px'};
+const hideTip=()=>tip.style.display='none';
+
+// ---------- Apply ----------
+function loadFonts(){const fam=[...new Set([S.fHead,S.fNum,S.fText])].map(f=>FONTS[f]?.[1]).filter(Boolean);$('gf').href=fam.length?'https://fonts.googleapis.com/css2?'+fam.map(f=>'family='+f).join('&')+'&display=swap':''}
+function vars(c){return {'--c-p':c.p,'--c-page':c.page,'--c-card':c.card,'--c-t1':c.t1,'--c-t2':c.t2,'--c-kpi':c.kpi,'--c-line':c.line,'--c-grey':c.grey,'--c-py':c.py,'--c-gridl':c.gridl,'--c-good':c.good,'--c-bad':c.bad,'--c-warn':c.warn,'--c-warnbg':c.warnbg,'--c-onp':c.onp,'--c-acc2':c.acc2||c.p}}
+function common(){return {'--f-head':FONTS[S.fHead][0],'--f-num':FONTS[S.fNum][0],'--f-text':FONTS[S.fText][0],'--w-head':S.wHead,'--w-num':S.wNum,'--t-head':S.tHead+'em','--s-title':S.sTitle+'px','--s-kpi':S.sKpi+'px','--s-text':S.sText+'px','--s-label':S.sLabel+'px','--lh':S.lh,'--caps':S.caps?'uppercase':'none','--track':S.track+'em','--u':S.u+'px','--r':S.r+'px','--rb':S.rb+'px','--bw':S.bw+'px','--shadow':S.shadow?'0 1px 3px rgb(0 0 0/.08),0 4px 12px rgb(0 0 0/.05)':'none','--kline':S.kline+'px','--maxw':S.maxw+'px','--card-bg':S.cardTint?'var(--c-card)':'var(--c-page)'}}
+function apply(){
+ segs('vl','vd',view==='light');segs('wd','wm',!mob);
+ loadFonts();
+ const v={...common(),...vars(S[view])};segs('tdash','tbb',tab==='dash');$('pv').hidden=tab!=='dash';$('pvb').hidden=tab==='dash';
+ for(const pv of [$('pv'),$('pvb')]){
+ for(const[k,x]of Object.entries(v))pv.style.setProperty(k,x);
+ if(!S.cardTint)pv.style.setProperty('--card-bg',S[view].card);
+ pv.classList.toggle('hov',S.hl==='hover');
+ pv.style.setProperty('--am',S.animMs+'ms');
+ if(S.anim&&animNow){pv.classList.remove('an');void pv.offsetWidth;pv.classList.add('an');clearTimeout(animT);animT=setTimeout(()=>{$('pv').classList.remove('an');$('pvb').classList.remove('an')},S.animMs+600)}}
+ animNow=false;
+ $('wrap').style.maxWidth=mob?'390px':'';
+ tab==='dash'?draw():drawB();exportAll();skillFiles();save();
+ S._preset=cur;
+}
+function draw(){
+ const pv=$('pv'),r0=pv.querySelector('#reg')?.value||'',rs=r0?[r0]:regs;
+ const c=sum(rs,'2026'),p=sum(rs,'2025'),C=tot(c),P=tot(p);
+ const ar=v=>`<span class="${v>=0?'up':'dn'}">${S.symbols?(v>=0?'▲ ':'▼ '):''}${pct(v)}</span>`,d=(a,b)=>(a/b-1)*100;
+ const brand=S.logo?`<img src="${S.logo}" alt="${esc(S.brand)}">`:`<span class="wm">${esc(S.brand).replace(/&amp;/g,'<span style="color:var(--c-acc2)">&amp;</span>')}</span>`;
+ const rt=regs.map(k=>[k,tot(sum([k],'2026')),tot(sum([k],'2025'))]).sort((a,b)=>b[1][0]-a[1][0]),mx=rt[0][1][0];
+ pv.innerHTML=`<div class="in">
+ <div class="brand">${brand}</div>
+ <div class="hd"><div><h2 class="${S.accLine?'acc':''}">Revenue 2026</h2><p class="sub">Revenue January to November 2026 for ${r0?'region '+esc(r0):'all regions'}, compared with plan and previous year. December is not in yet.</p></div><div class="meta">Data as of ${dt()}<br>Source: sales-sample-data.csv</div></div>
+ ${S.banner?'<div class="ban"><b>Demo</b>Sample data: all numbers are made up.</div>':''}
+ ${S.filter?`<div class="flt"><label class="lbl" for="reg">Region</label><select id="reg"><option value="">All regions</option>${regs.map(x=>`<option${x===r0?' selected':''}>${x}</option>`).join('')}</select></div>`:''}
+ <div class="grid k4">${[['Revenue',big(C[0]),ar(d(C[0],P[0]))+' vs. prev. year'],['Plan attainment',nf(C[0]/C[1]*100,+S.dec)+(isDe()?' %':'%'),ar(d(C[0],C[1]))+' vs. plan'],['Units sold',nf(C[2]),ar(d(C[2],P[2]))+' vs. prev. year'],['Avg. revenue per unit',cash(C[0]/C[2]),ar(d(C[0]/C[2],P[0]/P[2]))+' vs. prev. year']].map(([l,x,y],i)=>`<div class="card kpi${i===0&&S.kline?' first':''}"><div class="l">${l}</div><div class="v">${x}</div><div class="dl">${y}</div></div>`).join('')}</div>
+ <div class="grid c2">
+  <div class="card"><h3>Revenue by region</h3><p class="hint">Jan to Nov 2026, in ${unitLabel()}</p><div class="bars">${rt.map(([k,v],i)=>`<div class="br${S.hl==='all'||(S.hl==='max'&&i===0)?' hl':''}" tabindex="0" data-k="${k}"><span>${k}</span><div class="t"><div class="f" style="width:${v[0]/mx*76}%"></div>${S.values==='none'?'':`<span class="n" style="left:${v[0]/mx*76}%">${axis(v[0])}</span>`}</div></div>`).join('')}</div></div>
+  <div class="card"><h3>Monthly revenue, 2026 vs. 2025</h3><div class="leg"><span><i style="background:var(--c-p)"></i>2026</span><span><i style="background:var(--c-py)"></i>2025</span></div><svg id="ln" role="img" aria-label="Monthly revenue 2026 vs. 2025"></svg></div>
+ </div>
+ <div class="card"><h3>Actual vs. plan by region</h3><table><thead><tr><th>Region</th><th>Actual</th><th>Plan</th><th>Variance</th></tr></thead><tbody>${rt.map(([k,v])=>`<tr><td>${k}</td><td>${axis(v[0])}</td><td>${axis(v[1])}</td><td>${ar(d(v[0],v[1]))}</td></tr>`).join('')}</tbody></table></div>
+ ${S.footer?`<div class="ft"><span>Source: sales-sample-data.csv, made-up data · As of ${dt()}</span><span>Plan attainment = actual revenue divided by planned revenue for the selected period. Previous year = the same months in 2025. Amounts in ${unitLabel()}.</span></div>`:''}
+ </div>`;
+ pv.querySelector('#reg')?.addEventListener('change',draw);
+ pv.querySelectorAll('.br').forEach(b=>{const x=rt.find(q=>q[0]===b.dataset.k);b.onmousemove=e=>showTip(e,`<b>${x[0]}</b><br>2026: ${big(x[1][0])}<br>Plan: ${big(x[1][1])}<br>2025: ${big(x[2][0])}`);b.onmouseleave=hideTip});
+ line(c.map(m=>m[0]),p.map(m=>m[0]));
+}
+function line(cy,py,s=$('pv').querySelector('#ln')){
+ const W=s.clientWidth||600,H=260,L=44,R=14,T=26,B=24;
+ const mx=Math.ceil(Math.max(...cy,...py)/1e5)*1e5,x=i=>L+i*(W-L-R)/10,y=v=>T+(H-T-B)*(1-v/mx),step=W<520?2:1;
+ let g='';for(let i=0;i<=4;i++){const v=mx*i/4;if(S.grid)g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/>`;g+=`<text x="${L-6}" y="${y(v)+4}" text-anchor="end">${axis(v)}</text>`}
+ M.forEach((m,i)=>{if(i%step===0||i===10)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${m}</text>`});
+ const pl=a=>a.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+ g+=`<polyline class="ln py" pathLength="1" points="${pl(py)}" fill="none" stroke="var(--c-py)" stroke-width="${Math.max(1.5,S.lineW-.5)}"${S.pyDash?' stroke-dasharray="5 4"':''}/><polyline class="ln" pathLength="1" points="${pl(cy)}" fill="none" stroke="var(--c-p)" stroke-width="${S.lineW}" stroke-linejoin="round"/>`;
+ cy.forEach((v,i)=>{if(S.points)g+=`<circle class="pt" cx="${x(i)}" cy="${y(v)}" r="${S.lineW+1.2}" fill="var(--c-p)"/>`;if(S.values==='all'&&(i%step===0||i===10)||S.values==='last'&&i===10)g+=`<text class="vl" x="${x(i)}" y="${y(v)-10}" text-anchor="middle" style="fill:var(--c-t1)">${axis(v)}</text>`});
+ g+=`<line id="cr" y1="${T}" y2="${H-B}" stroke="var(--c-t2)" stroke-dasharray="2 3" visibility="hidden"/><rect id="hit" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/>`;
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=g;
+ const cr=s.querySelector('#cr'),hit=s.querySelector('#hit');
+ hit.onmousemove=e=>{const b=s.getBoundingClientRect(),i=Math.max(0,Math.min(10,Math.round((e.clientX-b.left-L)/((W-L-R)/10))));cr.setAttribute('x1',x(i));cr.setAttribute('x2',x(i));cr.setAttribute('visibility','visible');showTip(e,`<b>${M[i]}</b><br>2026: ${big(cy[i])}<br>2025: ${big(py[i])}<br>Change: ${pct((cy[i]/py[i]-1)*100)}`)};
+ hit.onmouseleave=()=>{hideTip();cr.setAttribute('visibility','hidden')};
+}
+const lineRO=new ResizeObserver(()=>line_redraw());function line_redraw(){tab==='dash'?($('pv').querySelector('#ln')&&draw()):drawB()}
+lineRO.observe($('wrap'));
+
+// ---------- Components ----------
+let tab='dash';
+const BV={kpi:[['plain','Plain'],['delta','With comparison'],['spark','With sparkline'],['periods','Several periods']],delta:[['text','Text'],['badge','Badge']],bcy:[['grouped','Side by side'],['marker','Previous year as marker']],tabs:[['underline','Underlined'],['pill','Segments']]};
+const BB=[
+ ['kpi','KPI tile','components/kpi.md','One important number with context. Two to four at the top of the page.'],
+ ['delta','Comparison value','components/delta.md','Change vs. previous year or plan, written the same way everywhere.'],
+ ['bar','Single bar chart','charts/bar-single.md','Ranking or comparison of groups, one series.'],
+ ['bcy','Bars, year vs. previous year','charts/bar-py-cy.md','Monthly values of the current year next to the previous year.'],
+ ['line','Line, two series','charts/line-two-series.md','Trend over time with a comparison series.'],
+ ['wf','Waterfall','charts/waterfall.md','Bridge from one total to another, e.g. plan to actual.'],
+ ['table','Table','components/tables.md','Detail values to look things up.'],
+ ['forms','Filters and buttons','components/forms.md','Dropdowns, buttons, checkboxes with all states.'],
+ ['tabs','Tabs','components/tabs.md','Two to five views on the same page.']
+];
+function cmp(k){S.cmp=S.cmp||{};return S.cmp[k]||(BV[k]?BV[k][k==='kpi'?1:0][0]:'')}
+function deltaHtml(v,ref){const up=v>=0,cls=up?'up':'dn',sym=S.symbols?(up?'▲ ':'▼ '):'';return cmp('delta')==='badge'?`<span class="badge ${cls}">${sym}${pct(v)}</span> <span class="ref">${ref}</span>`:`<span class="${cls}">${sym}${pct(v)}</span> <span class="ref">${ref}</span>`}
+function spark(a){const W=160,H=36,mx=Math.max(...a),mn=Math.min(...a),x=i=>i*W/(a.length-1),y=v=>H-3-(v-mn)/(mx-mn||1)*(H-6);return `<svg class="spk" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline class="ln" pathLength="1" points="${a.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="var(--c-p)" stroke-width="2"/><circle class="pt" cx="${x(a.length-1)}" cy="${y(a[a.length-1])}" r="3" fill="var(--c-p)"/></svg>`}
+function kpiHtml(){
+ const c=sum(regs,'2026'),p=sum(regs,'2025'),C=tot(c),P=tot(p),v=cmp('kpi'),d=(a,b)=>(a/b-1)*100;
+ let body=`<div class="l">Revenue</div><div class="v">${big(C[0])}</div>`;
+ if(v==='delta'||v==='spark')body+=`<div class="dl">${deltaHtml(d(C[0],P[0]),'vs. prev. year')}</div>`;
+ if(v==='spark')body+=spark(c.map(m=>m[0]));
+ if(v==='periods'){const n=c[10][0]/p[10][0]*100-100,q=(c[8][0]+c[9][0]+c[10][0])/(p[8][0]+p[9][0]+p[10][0])*100-100;body+=`<div class="per">${[['Nov',n],['3 months',q],['Jan–Nov',d(C[0],P[0])]].map(([l,x])=>`<div><span class="l">${l}</span>${deltaHtml(x,'')}</div>`).join('')}</div>`}
+ return `<div class="card kpi${S.kline?' first':''}" style="max-width:320px">${body}</div>`;
+}
+function bcySvg(svg){
+ const c=sum(regs,'2026').map(m=>m[0]),p=sum(regs,'2025').map(m=>m[0]),W=svg.clientWidth||600,H=240,L=44,R=8,T=20,B=24,mx=Math.ceil(Math.max(...c,...p)/1e5)*1e5,y=v=>T+(H-T-B)*(1-v/mx),bw=(W-L-R)/11,mk=cmp('bcy')==='marker';
+ let g='';for(let i=0;i<=4;i++){const v=mx*i/4;if(S.grid)g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/>`;g+=`<text x="${L-6}" y="${y(v)+4}" text-anchor="end">${axis(v)}</text>`}
+ const step=W<520?2:1;
+ M.forEach((m,i)=>{const x0=L+i*bw;if(i%step===0||i===10)g+=`<text x="${x0+bw/2}" y="${H-6}" text-anchor="middle">${m}</text>`;
+  if(mk){g+=`<rect class="gb" x="${x0+bw*.2}" y="${y(c[i])}" width="${bw*.6}" height="${y(0)-y(c[i])}" fill="var(--c-p)" rx="${S.rb}"/><line x1="${x0+bw*.1}" x2="${x0+bw*.9}" y1="${y(p[i])}" y2="${y(p[i])}" stroke="var(--c-t2)" stroke-width="3"/>`}
+  else{g+=`<rect class="gb" x="${x0+bw*.12}" y="${y(p[i])}" width="${bw*.36}" height="${y(0)-y(p[i])}" fill="var(--c-py)" rx="${S.rb}"/><rect class="gb" x="${x0+bw*.52}" y="${y(c[i])}" width="${bw*.36}" height="${y(0)-y(c[i])}" fill="var(--c-p)" rx="${S.rb}"/>`}
+  if(S.values==='all'&&(i%step===0||i===10)||S.values==='last'&&i===10)g+=`<text class="vl" x="${x0+(mk?bw/2:bw*.7)}" y="${y(Math.max(c[i],mk?p[i]:0))-6}" text-anchor="middle" style="fill:var(--c-t1)">${axis(c[i])}</text>`});
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+}
+function wfSvg(svg){
+ const rows=regs.map(k=>{const t=tot(sum([k],'2026'));return [k,t[0]-t[1]]}),P=tot(sum(regs,'2026')),steps=[['Plan',P[1],'t'],...rows.map(([k,v])=>[k,v,'d']),['Actual',P[0],'t']];
+ const W=svg.clientWidth||600,H=240,L=12,R=8,T=24,B=24,lo=Math.floor(Math.min(P[0],P[1])*.96/1e5)*1e5,hi=Math.max(P[0],P[1])*1.01,y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo)),bw=(W-L-R)/steps.length;
+ let g=`<text x="${L}" y="12" style="font-size:10px">Axis starts at ${axis(lo)} (${unitLabel()}), not at 0</text>`,run=0,prev=null;
+ steps.forEach(([n,v,t],i)=>{const x0=L+i*bw+bw*.15,w=bw*.7;let a,b,col,lab;
+  if(t==='t'){a=lo;b=v;run=v;col='var(--c-p)';lab=axis(v)}else{a=run;b=run+v;run=b;col=v>=0?'var(--c-good)':'var(--c-bad)';lab=(v>=0?'+':'−')+axis(Math.abs(v))}
+  const top=y(Math.max(a,b)),h=Math.max(2,Math.abs(y(a)-y(b)));
+  if(prev!==null)g+=`<line x1="${x0-bw*.3}" x2="${x0}" y1="${y(prev)}" y2="${y(prev)}" stroke="var(--c-t2)" stroke-dasharray="2 2"/>`;
+  g+=`<rect class="gb" x="${x0}" y="${top}" width="${w}" height="${h}" fill="${col}" rx="${S.rb}"/><text class="vl" x="${x0+w/2}" y="${top-6}" text-anchor="middle" style="fill:var(--c-t1)">${S.symbols&&t==='d'?(v>=0?'▲ ':'▼ '):''}${lab}</text><text x="${x0+w/2}" y="${H-6}" text-anchor="middle">${n}</text>`;prev=run});
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+}
+function barsHtml(){const rt=regs.map(k=>[k,tot(sum([k],'2026'))]).sort((a,b)=>b[1][0]-a[1][0]),mx=rt[0][1][0];return `<div class="bars">${rt.map(([k,v],i)=>`<div class="br${S.hl==='all'||(S.hl==='max'&&i===0)?' hl':''}" tabindex="0"><span>${k}</span><div class="t"><div class="f" style="width:${v[0]/mx*76}%"></div>${S.values==='none'?'':`<span class="n" style="left:${v[0]/mx*76}%">${axis(v[0])}</span>`}</div></div>`).join('')}</div>`}
+function tableHtml(){const rt=regs.map(k=>[k,tot(sum([k],'2026'))]).sort((a,b)=>b[1][0]-a[1][0]);return `<table><thead><tr><th>Region</th><th>Actual</th><th>Plan</th><th>Variance</th></tr></thead><tbody>${rt.map(([k,v])=>{const a=(v[0]/v[1]-1)*100;return `<tr><td>${k}</td><td>${axis(v[0])}</td><td>${axis(v[1])}</td><td>${deltaHtml(a,'')}</td></tr>`}).join('')}</tbody></table>`}
+function formsHtml(){return `<div class="flt" style="margin:0 0 12px"><label class="lbl" for="b-sel">Region</label><select id="b-sel"><option>All regions</option><option>North</option></select><button type="button" class="b1">Apply</button><button type="button" class="b2">Reset</button><button type="button" class="b1" disabled>Disabled</button></div><label class="chkb"><input type="checkbox" checked> active stores only</label><p class="hint" style="margin-top:8px">Step through with Tab: focus is always visible.</p>`}
+function tabsHtml(){const v=cmp('tabs');return `<div class="tabs ${v}" role="tablist">${['Overview','Regions','Products'].map((t,i)=>`<button type="button" role="tab" aria-selected="${i===0}">${t}</button>`).join('')}</div><p class="hint" style="margin-top:12px">Content of the “Overview” tab.</p>`}
+function drawB(){
+ const pv=$('pvb');
+ pv.innerHTML=`<div class="in"><div class="bbgrid">${BB.map(([k,n,f,w])=>`<section class="card bb${['bcy','line','wf','table'].includes(k)?' wide':''}"><div class="bbh"><h3>${n}</h3><code>${f}</code></div><p class="hint">${w}</p>${BV[k]?`<div class="bseg" role="group" aria-label="Variant ${n}">${BV[k].map(([v,t])=>`<button type="button" data-b="${k}" data-v="${v}" aria-pressed="${cmp(k)===v}">${t}</button>`).join('')}</div>`:''}<div class="bbody" id="bb-${k}"></div></section>`).join('')}</div></div>`;
+ $('bb-kpi').innerHTML=kpiHtml();
+ $('bb-delta').innerHTML=`<p style="margin:0 0 8px">${deltaHtml(2.8,'vs. prev. year')}</p><p style="margin:0">${deltaHtml(-1.5,'vs. plan')}</p>`;
+ $('bb-bar').innerHTML=barsHtml();
+ $('bb-bcy').innerHTML=`<div class="leg"><span><i style="background:var(--c-p)"></i>2026</span><span><i style="background:${cmp('bcy')==='marker'?'var(--c-t2)':'var(--c-py)'}"></i>2025</span></div><svg id="bcy-svg" role="img" aria-label="Monthly revenue 2026 vs. 2025, bars"></svg>`;
+ $('bb-line').innerHTML=`<div class="leg"><span><i style="background:var(--c-p)"></i>2026</span><span><i style="background:var(--c-py)"></i>2025</span></div><svg id="bln" role="img" aria-label="Monthly revenue 2026 vs. 2025"></svg>`;
+ $('bb-wf').innerHTML=`<svg id="wf-svg" role="img" aria-label="Waterfall from plan to actual"></svg>`;
+ $('bb-table').innerHTML=tableHtml();$('bb-forms').innerHTML=formsHtml();$('bb-tabs').innerHTML=tabsHtml();
+ bcySvg($('bcy-svg'));wfSvg($('wf-svg'));
+ const c=sum(regs,'2026'),p=sum(regs,'2025');line(c.map(m=>m[0]),p.map(m=>m[0]),$('bln'));
+ pv.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>pv.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b)));
+}
+
+$('tdash').onclick=()=>{tab='dash';animNow=true;apply()};$('tbb').onclick=()=>{tab='bb';animNow=true;apply()};
+$('pvb').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;S.cmp={...(S.cmp||{}),[b.dataset.b]:b.dataset.v};animNow=true;apply()});
+// ---------- Export ----------
+const LOCN={'en-US':'thousands separator comma, decimal point (en-US)','en-GB':'thousands separator comma, decimal point (en-GB)','de-DE':'thousands separator period, decimal comma (de-DE)'};
+function exportAll(){
+ const c=common(),kv=o=>Object.entries(o).map(([k,v])=>`  ${k}: ${v};`).join('\n');
+ const cv=m=>Object.entries(vars(S[m])).map(([k,v])=>`  ${k}: ${v};`).join('\n');
+ $('xcss').textContent=`:root {\n${kv(c)}\n${cv('light')}\n}\n@media (prefers-color-scheme: dark) {\n :root {\n${cv('dark').replace(/^/gm,' ')}\n }\n}`;
+ const L=S.light,K=S.dark;
+ $('xb').textContent=[`Style: ${cur?PRE[cur].name:'custom'}`,
+ `Colors\n- Accent: ${L.p} (dark ${K.p}); text on accent ${L.onp}\n- Neutrals: page ${L.page}, card ${L.card}, text ${L.t1}, muted ${L.t2}, border ${L.line}, grid ${L.gridl}\n- Status good / bad / warning: ${L.good} / ${L.bad} / ${L.warn} (surface ${L.warnbg})\n- Bars without highlight: ${L.grey}; highlight: ${L.p} (${({hover:'on hover',max:'largest value',all:'all bars'})[S.hl]})\n- Year comparison current / previous: ${L.p} / ${L.py}${S.pyDash?' dashed':''}\n- Dark mode: yes; page ${K.page}, card ${K.card}, text ${K.t1}, muted ${K.t2}, border ${K.line}, bars ${K.grey}, previous year ${K.py}, good ${K.good}, bad ${K.bad}`,
+ `Fonts and numbers\n- Headings: ${S.fHead} ${S.wHead}; numbers: ${S.fNum} ${S.wNum} (tabular); body: ${S.fText}\n- Sizes: title ${S.sTitle}px, KPI ${S.sKpi}px, text ${S.sText}px, label ${S.sLabel}px, line height ${S.lh}\n- Labels: ${S.caps?'capitals, letter spacing '+S.track+' em':'normal case'}\n- Number format: ${LOCN[S.loc]}, percentages with ${S.dec} decimal(s), amounts in ${unitLabel()}, dates as ${S.date}`,
+ `Page layout\n- Logo: ${S.logo?'uploaded file':'wordmark “'+S.brand+'”'}\n- Header: title${S.accLine?' with a short accent rule':''}, one sentence under the title, data date and source on the right\n- Sample data banner: ${S.banner?'yes':'no'}; filter row: ${S.filter?'yes':'no'}; footer with source, date, definitions: ${S.footer?'yes':'no'}`,
+ `Charts\n- Values: ${({all:'on every data point',last:'last point only',none:'none, tooltip only'})[S.values]}\n- Tooltip always, legend from 2 series\n- Good/bad: ${S.symbols?'color plus ▲▼':'color only'}\n- Line ${S.lineW}px${S.points?', with dots':''}; grid ${S.grid?'on':'off'}`,
+ `Layout\n- Spacing grid ${S.u}px; corners cards ${S.r}px, bars ${S.rb}px; border ${S.bw}px; ${S.shadow?'shadow':'no shadow'}; max. width ${S.maxw}px`].join('\n\n');
+ const out={...S};delete out._preset;if(out.logo)out.logo='(embedded, '+Math.round(out.logo.length/1024)+' KB)';
+ $('xjson').textContent=JSON.stringify({name:cur?PRE[cur].name:'custom',...out},null,1);
+}
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText($(b.dataset.copy).textContent);$('msg').textContent='Copied.'}catch(e){$('msg').textContent='Copying failed, please select the text by hand.'}});
+$('impb').onclick=()=>{try{const j=JSON.parse($('imp').value);if(typeof j!=='object'||!j.light||!j.dark)throw 0;const keepLogo=S.logo;S={...JSON.parse(JSON.stringify(PRE.pp)),...j,light:{...base.light,...j.light},dark:{...base.dark,...j.dark}};if(typeof S.logo!=='string'||!S.logo.startsWith('data:image/'))S.logo=keepLogo;cur='';ctrls();apply();$('msg').textContent='Style loaded.'}catch(e){$('msg').textContent='That is not a valid style file.'}};
+$('rst').onclick=()=>{const k=cur||'pp',keep={brand:S.brand,logo:S.logo};S={...JSON.parse(JSON.stringify(PRE[k])),...keep};cur=k;ctrls();apply()};
+// ---------- Generate the skill ----------
+const FN='\u0060\u0060\u0060';
+const slug=s=>s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/&/g,' ').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+let SNAME='';
+function skillName(){return ($('sname').value.trim()&&slug($('sname').value))||('dashboard-style-'+(slug(S.brand)||'custom'))}
+function tokCss(){
+ const L=S.light,K=S.dark,c=common();
+ const fonts=`  --font-head: ${c['--f-head']};\n  --font-num: ${c['--f-num']};\n  --font-text: ${c['--f-text']};`;
+ const col=m=>`  --c-accent: ${m.p}; --c-brand: ${m.acc2||m.p}; --c-on-accent: ${m.onp};\n  --c-page: ${m.page}; --c-card: ${m.card}; --c-line: ${m.line}; --c-grid: ${m.gridl};\n  --c-text: ${m.t1}; --c-text-muted: ${m.t2}; --c-kpi: ${m.kpi};\n  --c-bar: ${m.grey}; --c-bar-hl: ${m.p}; --c-cy: ${m.p}; --c-py: ${m.py};\n  --c-good: ${m.good}; --c-bad: ${m.bad}; --c-warn: ${m.warn}; --c-warn-bg: ${m.warnbg};`;
+ return `:root {\n  color-scheme: light;\n${fonts}\n  --w-head: ${S.wHead}; --w-num: ${S.wNum};\n  --s-title: ${S.sTitle}px; --s-kpi: ${S.sKpi}px; --s-text: ${S.sText}px; --s-label: ${S.sLabel}px; --lh: ${S.lh};\n  --u: ${S.u}px; --r: ${S.r}px; --r-bar: ${S.rb}px; --bw: ${S.bw}px;\n${col(L)}\n}\n@media (prefers-color-scheme: dark) {\n  :root:not([data-theme=light]) {\n    color-scheme: dark;\n${col(K).replace(/^/gm,'  ')}\n  }\n}\n:root[data-theme=dark] {\n  color-scheme: dark;\n${col(K)}\n}`;
+}
+function hexes(){return [...new Set([...Object.values(S.light),...Object.values(S.dark)].filter(v=>/^#[0-9a-f]{6}$/i.test(v)).map(v=>v.toLowerCase()))]}
+function gfLink(){const fam=[...new Set([S.fHead,S.fNum,S.fText])].map(f=>FONTS[f]?.[1]).filter(Boolean);return fam.length?'https://fonts.googleapis.com/css2?'+fam.map(f=>'family='+f).join('&')+'&display=swap':''}
+function brandHtml(){return S.logo?`<img class="logo" src="assets/${logoName()}" alt="${esc(S.brand)}" height="32">`:`<div class="wordmark">${esc(S.brand).replace(/&amp;/g,'<span class="amp">&amp;</span>')}</div>`}
+function logoName(){if(!S.logo)return '';return 'logo.'+(S.logo.startsWith('data:image/svg')?'svg':S.logo.startsWith('data:image/jpeg')?'jpg':S.logo.startsWith('data:image/webp')?'webp':'png')}
+const VAL={all:'on every data point; on phones with more than 12 points every second one, always the last',last:'only on the last point of each series, all others in the tooltip',none:'no values on the points, all values in the tooltip'};
+const HL={hover:'bars grey (`--c-bar`), on hover `--c-bar-hl`',max:'bars grey, the largest value permanently in `--c-bar-hl`',all:'all bars in `--c-bar-hl`'};
+const dec=()=>`${S.dec} decimal${S.dec==1?'':'s'}`;
+function genSkill(){
+ const n=skillName(),st=cur?PRE[cur].name:'custom style',gf=gfLink(),hx=hexes();
+ const files={};
+ files['SKILL.md']=`---
+name: ${n}
+description: Binding design style “${st}” for all HTML dashboards by ${S.brand}, with color and font tokens for light and dark mode, page layout, required texts, chart rules and a checklist with search commands. Always load this skill before you build or change a dashboard, a KPI report, a chart, a KPI tile or a data table as HTML, even if the style is not mentioned. It tells you which extra files to load depending on what the page contains.
+user-invocable: true
+argument-hint: "[file or short description of the dashboard]"
+allowed-tools: Bash, Read
+---
+
+# Dashboard style “${st}”
+
+Made with the Dashboard Style Builder. Applies to every HTML page with data that you build for ${S.brand}.
+
+## 1. Precedence when rules conflict
+
+1. Explicit wishes in the current request, because they are the latest intent.
+2. This skill, because it defines the brand for dashboards.
+3. General standards (WCAG AA, ECharts defaults), because they only fill gaps.
+
+## 2. What to load when
+
+| File | Load when the page contains … |
+|---|---|
+| \`charts/echarts.md\` | any chart (setup, base options, tooltip, redraw) |
+| \`charts/colors.md\` | any chart, a KPI with a change, or a color scale |
+| \`charts/bar-single.md\` | bars with one series: ranking, comparison of groups |
+| \`charts/line-two-series.md\` | a trend with two series, e.g. current year vs. previous year |
+| \`components/kpi.md\` | KPI tiles |
+| \`components/tables.md\` | a table |
+| \`components/forms.md\` | filters, dropdowns, buttons |
+| \`js/charts.js\` | more than one chart: paste its content into the page unchanged |
+${S.logo?`| \`assets/${logoName()}\` | always: embed the logo as a data URI in the header |\n`:''}
+## 3. Tokens
+
+Copy this block into \`<style>\` unchanged. Every color on the page comes from a token, because otherwise light and dark drift apart.
+
+${FN}css
+${tokCss()}
+${FN}
+
+## 4. Fonts
+
+- Headings: ${S.fHead}, weight ${S.wHead}${S.tHead?`, letter spacing ${S.tHead} em`:''}. Numbers: ${S.fNum}, weight ${S.wNum}, always \`font-variant-numeric: tabular-nums\` so columns line up. Text and labels: ${S.fText}, 400 and 600.
+- ${gf?`Load with \`<link rel="stylesheet" href="${gf}">\`, because only these cuts are allowed; the fallback fonts are in the token.`:'System font, nothing to load, because it is available everywhere instantly.'}
+- Sizes: title ${S.sTitle}px, KPI ${S.sKpi}px, text ${S.sText}px, labels ${S.sLabel}px, line height ${S.lh}. Nothing below ${Math.min(S.sLabel,12)}px, because it becomes unreadable on phones.
+- Labels, column headers and card titles ${S.caps?`in capitals with ${S.track} em letter spacing, because that keeps them quiet and lets the numbers lead`:'in normal case'}.
+- Headings in sentence case and without a period at the end, because they are labels, not sentences. Titles left-aligned, numbers in tables right-aligned.
+
+## 5. Page layout
+
+Top to bottom, so every page reads the same way:
+1. Brand: ${S.logo?`logo from \`assets/${logoName()}\`, 32px high`:`wordmark “${S.brand}” in ${S.fHead} 800${S.light.acc2?', the “&” in `--c-brand`':''}`}.
+2. Header: title${S.accLine?', below it a 40 × 2px rule in `--c-brand`':''}; one sentence under the title; data date and source on the right.
+${S.banner?'3. Sample data banner (see 6).\n':''}${S.filter?'4. Filter row: every filter applies to the whole page (see `components/forms.md`).\n':''}5. KPI tiles, 2 to 4.
+6. Charts in cards, at most two side by side.
+7. Detail table.
+${S.footer?'8. Footer: source, data date, definition of every KPI that is not self-explanatory.\n':''}
+${FN}html
+${brandHtml()}
+${FN}
+
+## 6. Required texts
+
+- Sentence under the title: what the page shows, which period, which limitation (“Revenue January to November 2026 for all regions. December is not in yet.”), because readers draw wrong conclusions otherwise.
+- Data date as ${S.date} (“Data as of ${dt()}”), source as file name or system, because numbers without an origin cannot be checked.
+- Made-up or test data: a banner labelled “Demo” ${S.banner?'in `--c-warn` on `--c-warn-bg` ':''}with the sentence “Sample data: all numbers are made up.”, because screenshots get passed around.
+
+## 7. Layout
+
+- Spacing only in multiples of ${S.u}px (\`calc(var(--u)*n)\`), because a grid keeps the page calm.
+- Cards: radius ${S.r}px, border ${S.bw}px in \`--c-line\`${S.shadow?', plus a light shadow':', no shadow'}${S.cardTint?', surface `--c-card`':''}. Bar ends rounded ${S.rb}px.
+- Content at most ${S.maxw}px wide and centered.
+- Phones below 640px: everything in one column, tiles stacked, filters wrap, tables scroll horizontally inside their card; colors, fonts and order stay the same. The page as a whole never scrolls sideways.
+- Light and dark follow the system setting (\`prefers-color-scheme\`) and \`data-theme\` on \`<html>\`; charts re-read their colors on every switch.
+
+## 8. Principles
+
+- Data loud, everything else quiet: the accent color only on data and highlights, because otherwise it loses its meaning.
+- Never color alone: good and bad always ${S.symbols?'with ▲ ▼ and a sign':'with a sign and text'}, because about 8% of men confuse red and green.
+- \`--c-bad\` only for decline or errors, because red otherwise sounds an alarm where there is none.
+- Number format ${S.loc}: ${LOCN[S.loc].split(' (')[0]}, percentages with ${dec()}, large amounts in ${unitLabel()} (e.g. ${big(4882000)}), always through \`Intl.NumberFormat('${S.loc}')\`, because formatting by hand causes mistakes.
+${S.anim?`- Motion only to build the page: on first load lines draw from left to right in ${S.animMs} ms, bars grow from the axis, values appear afterwards, because that guides the eye through the trend. When filtering only a short cross-fade (300 ms), never a rebuild, because repeated motion distracts. No animation with \`prefers-reduced-motion: reduce\`.\n`:'- No animations, because the numbers should be visible right away.\n'}- Always escape data from files or users before it goes into HTML, because otherwise code can run. Filters are not access control.
+
+## 9. Checklist
+
+Run these commands against the finished file (\`F=dashboard.html\`) and fix every hit before you hand it over.
+
+${FN}bash
+grep -c -- "--c-accent" "$F"                       # >= 1: token block is in
+grep -c "prefers-color-scheme: dark" "$F"           # >= 1: dark mode present
+${gf?`grep -c "fonts.googleapis.com" "$F"               # >= 1: fonts loaded\n`:''}grep -c "tabular-nums" "$F"                         # >= 1: equal-width digits
+grep -oiE "#[0-9a-f]{6}\\b" "$F" | tr A-F a-f | sort -u | grep -vxE "${hx.join('|')}"   # empty: no stray color values
+grep -cE "tooltip\\s*:" "$F"                         # = number of charts
+grep -nE "toFixed\\(|toLocaleString\\(\\)" "$F"          # empty: only Intl.NumberFormat('${S.loc}')
+grep -ciE "Data as of|As of" "$F"                    # >= 1: data date visible
+grep -ci "Sample data" "$F"                          # >= 1 if the data is made up
+${S.shadow?'':'grep -n "box-shadow" "$F"                          # empty: borders instead of shadows\n'}grep -nE "innerHTML\\s*=\\s*[^\`'\\"]*\\+" "$F"            # check: is the data escaped?
+${FN}
+
+Then look at it once in light, in dark and at 390px width.
+`;
+ files['charts/echarts.md']=`# ECharts basics
+
+Part of the skill \`${n}\`. Load \`SKILL.md\` first.
+
+## When
+
+Every chart. Not for a single number, use \`components/kpi.md\` for that, because a tile is read faster.
+
+## Setup
+
+${FN}html
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js"><\/script>
+${FN}
+
+One fixed version, because defaults change between versions.
+
+## Pattern (placeholder data)
+
+${FN}js
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = new Intl.NumberFormat('${S.loc}');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function base() {
+  return {
+    textStyle: { fontFamily: css('--font-text'), color: css('--c-text-muted') },
+    grid: { left: 48, right: 16, top: 32, bottom: 32, containLabel: true },
+    tooltip: { trigger: 'axis', backgroundColor: css('--c-card'),
+      borderColor: css('--c-line'), textStyle: { color: css('--c-text') },
+      valueFormatter: v => fmt.format(v) },
+    animation: !reduce, animationDuration: ${S.anim?S.animMs:0}, animationEasing: 'cubicOut',
+    animationDurationUpdate: 300
+  };
+}
+const chart = echarts.init(document.getElementById('c1'), null, { renderer: 'svg' });
+chart.setOption({ ...base(), xAxis: { type: 'category', data: ['A', 'B'] },
+  yAxis: { type: 'value', splitLine: { ${S.grid?"lineStyle: { color: css('--c-grid') }":'show: false'} } },
+  series: [{ type: 'bar', data: [120, 80] }] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
+new ResizeObserver(() => chart.resize()).observe(document.getElementById('c1'));
+${FN}
+
+## Rules
+
+- Colors only through \`css('--c-…')\`, because fixed values are wrong in dark mode.
+- Every chart has a tooltip, because no axis can be read precisely on a phone.
+- Legend from two series up, top left, because it is read before the chart.
+- One y-axis, never two, because two scales suggest false relationships.
+- Grid ${S.grid?'subtle in `--c-grid`':'off'}; axis text in \`--c-text-muted\`, ${S.sLabel}px.
+- Renderer \`svg\`, because text stays sharp and the font applies.
+- ${S.anim?`Animation only on the first draw (${S.animMs} ms): in ECharts lines run from left to right by themselves, bars grow from the axis. When filtering, call \`setOption\` without \`notMerge\` so only a 300 ms cross-fade happens.`:'No animation: `animation: false` in every chart.'}
+
+## States
+
+Normal: as above. Hover: tooltip, highlight as in \`colors.md\`. Empty: the sentence “There is no data for this selection.” instead of empty axes. Light and dark: on switch call \`redraw()\` with freshly read colors. Phone: height 240px, every second axis label.
+
+## Common mistakes
+
+- Colors read once on load, dark mode stays light.
+- \`toFixed\` instead of \`Intl.NumberFormat\`: wrong separators.
+- Chart initialised in a hidden tab: width 0, so call \`resize()\` when it becomes visible.
+`;
+ files['charts/colors.md']=`# Color rules for charts and KPIs
+
+Part of the skill \`${n}\`. Load \`SKILL.md\` and \`charts/echarts.md\` first.
+
+## Mapping
+
+| Case | Token | Why |
+|---|---|---|
+| Bars without highlight | \`--c-bar\` | grey lets the highlight speak |
+| Highlight, hover | \`--c-bar-hl\` | one color for “look here” |
+| Current year | \`--c-cy\` | what is new gets the accent |
+| Previous year | \`--c-py\`${S.pyDash?', dashed':''} | the comparison stays in the background |
+| Good, growth | \`--c-good\` plus ▲ | never color alone |
+| Bad, decline | \`--c-bad\` plus ▼ | never color alone |
+| Warning, demo | \`--c-warn\` on \`--c-warn-bg\` | a notice, not an alarm |
+| Unranked groups, up to 6 | \`--c-accent\`, then \`--c-bar\` and \`--c-py\`; from 4 groups prefer labelled bars side by side | the palette has only one accent color |
+| Steps high to low | \`--c-accent\` at 100, 75, 50, 30% opacity | one color, clearly ordered |
+
+## Rules
+
+- Highlight: ${HL[S.hl]}, because the eye needs only one place to go.
+- No mixed hues, no gradients except the steps above, because every color has a meaning.
+- Good and bad depend on the metric: for costs a decline is good. When in doubt, ask.
+- Never use status colors as series colors, because a series would otherwise look “bad”.
+
+## Common mistakes
+
+- Red for an ordinary series.
+- Previous year in a second accent color instead of grey.
+- New hex values in chart code instead of tokens (the checklist finds them).
+`;
+ files['charts/bar-single.md']=`# Bar chart, one series
+
+Part of the skill \`${n}\`. Load \`SKILL.md\`, \`charts/echarts.md\` and \`charts/colors.md\` first.
+
+## When
+
+Ranking, comparison of groups, shares with more than 5 parts. Horizontal as soon as names are longer than 8 characters, because they stay readable that way. Not for time series with more than 12 points, use a line for that.
+
+## Pattern (placeholder data)
+
+${FN}js
+const rows = [['South', 1586], ['West', 1279], ['North', 1235], ['East', 782]]; // descending
+chart.setOption({ ...base(),
+  tooltip: { ...base().tooltip, trigger: 'item' },
+  xAxis: { type: 'value', show: false },
+  yAxis: { type: 'category', inverse: true, data: rows.map(r => r[0]),
+    axisLine: { show: false }, axisTick: { show: false } },
+  series: [{ type: 'bar', barWidth: '60%',
+    data: rows.map((r, i) => ({ value: r[1],
+      itemStyle: { color: ${S.hl==='all'?"css('--c-bar-hl')":S.hl==='max'?"i === 0 ? css('--c-bar-hl') : css('--c-bar')":"css('--c-bar')"}, borderRadius: [0, ${S.rb}, ${S.rb}, 0] } })),
+    emphasis: { itemStyle: { color: css('--c-bar-hl') } },
+    label: { show: ${S.values!=='none'}, position: 'right', formatter: p => fmt.format(p.value),
+      fontFamily: css('--font-num'), color: css('--c-text') } }] });
+${FN}
+
+## Rules
+
+- Sorted descending, unless the categories have their own order (months, levels), because otherwise readers have to hunt for the ranking.
+- ${HL[S.hl]}.
+- Values: ${S.values==='none'?'not on the bar, tooltip only':'at the end of the bar, in `--font-num`'}; the unit in the subtitle, not on every value, because it is calmer.
+- The axis starts at 0, because bar lengths lie otherwise.
+- A subtitle names the period and the unit.
+
+## States
+
+Normal grey, hover \`--c-bar-hl\`, selected (click filters) permanently \`--c-bar-hl\` and the others at 40% opacity, disabled all at 40%. Light and dark through tokens. Phone: horizontal, name above the bar if it is longer than 10 characters.
+
+## Common mistakes
+
+- Every bar in a different color.
+- Axis starting at a value above 0.
+- Value label covering the bar, because \`position: 'inside'\` does not fit short bars.
+`;
+ files['charts/line-two-series.md']=`# Line, two series (current year vs. previous year)
+
+Part of the skill \`${n}\`. Load \`SKILL.md\`, \`charts/echarts.md\` and \`charts/colors.md\` first.
+
+## When
+
+A trend over time with one comparison series: year vs. previous year, actual vs. plan. Not for more than 4 series, then use small multiples, because lines cross otherwise.
+
+## Pattern (placeholder data)
+
+${FN}js
+const m = ['Jan', 'Feb', 'Mar'], cy = [370, 359, 424], py = [365, 350, 401];
+chart.setOption({ ...base(),
+  legend: { top: 0, left: 0, textStyle: { color: css('--c-text-muted') } },
+  xAxis: { type: 'category', data: m, boundaryGap: false },
+  yAxis: { type: 'value', min: 0 },
+  series: [
+    { name: '2025', type: 'line', data: py, symbol: 'none',
+      lineStyle: { color: css('--c-py'), width: ${Math.max(1.5,S.lineW-.5)}${S.pyDash?", type: 'dashed'":''} }, itemStyle: { color: css('--c-py') } },
+    { name: '2026', type: 'line', data: cy, symbol: '${S.points?'circle':'none'}', symbolSize: ${Math.round(S.lineW*2+3)},
+      lineStyle: { color: css('--c-cy'), width: ${S.lineW} }, itemStyle: { color: css('--c-cy') },
+      label: { show: ${S.values!=='none'}, position: 'top', fontFamily: css('--font-num'),
+        color: css('--c-text'), formatter: p => ${S.values==='last'?"p.dataIndex === cy.length - 1 ? fmt.format(p.value) : ''":'fmt.format(p.value)'} } }] });
+${FN}
+
+## Rules
+
+- Current year in \`--c-cy\`, previous year in \`--c-py\`${S.pyDash?' dashed':''}, because what is new should come first.
+- Draw the previous year first so the current year sits on top.
+- Values: ${VAL[S.values]}.
+- The tooltip shows both values and the change in percent.
+- y-axis from 0, unless the variation is smaller than 5% of the value; then say in the subtitle that the axis does not start at 0.
+
+## States
+
+Hover: vertical guide line and tooltip. Missing months: a gap, not 0, because 0 would be a real value. Phone: every second month label, values only on the last point.
+
+## Common mistakes
+
+- Previous year in color, current year grey.
+- Missing months entered as 0.
+- Two y-axes for actual and plan.
+`;
+ files['components/kpi.md']=`# KPI tile
+
+Part of the skill \`${n}\`. Load \`SKILL.md\` first, and \`charts/colors.md\` for changes.
+
+## When
+
+The two to four most important numbers at the top of the page. Never more than four in a row, because then none of them is important.
+
+## Pattern (placeholder data)
+
+${FN}html
+<div class="kpi${S.kline?' first':''}">
+  <div class="kpi-label">Revenue</div>
+  <div class="kpi-value">${esc(big(4882000))}</div>
+  <div class="kpi-delta"><span class="up">${S.symbols?'▲ ':''}${pct(2.8)}</span> vs. prev. year</div>
+</div>
+${FN}
+${FN}css
+.kpi { background: var(--c-card); border: var(--bw) solid var(--c-line); border-radius: var(--r); padding: calc(var(--u)*4); }
+.kpi-label { font: 600 var(--s-label) var(--font-text); color: var(--c-text-muted);${S.caps?` text-transform: uppercase; letter-spacing: ${S.track}em;`:''} }
+.kpi-value { font: var(--w-num) var(--s-kpi)/1.15 var(--font-num); font-variant-numeric: tabular-nums; color: var(--c-kpi); }
+.kpi-delta { font-size: var(--s-label); color: var(--c-text-muted); }
+.up { color: var(--c-good); } .down { color: var(--c-bad); }${S.kline?`\n.kpi.first { border-left: ${S.kline}px solid var(--c-accent); }`:''}
+${FN}
+
+## Rules
+
+- Value with unit, change with sign${S.symbols?' and ▲ ▼':''} and reference (“vs. prev. year”), because a number without a comparison says nothing.
+- Large amounts in ${unitLabel()}, percentages with ${dec()}.
+- Tiles equally high, grid \`repeat(auto-fit, minmax(180px, 1fr))\`, because they then wrap by themselves.
+
+## States
+
+Normal; no hover, because tiles are not clickable (otherwise border in \`--c-accent\`); no value: “–” and a note in the tooltip. Phone: one or two columns.
+
+## Common mistakes
+
+- Change shown only by color, without symbol and sign.
+- Number without a reference period.
+`;
+ files['components/tables.md']=`# Table
+
+Part of the skill \`${n}\`. Load \`SKILL.md\` first.
+
+## When
+
+Detail values to look things up, below the charts. Not as a replacement for a chart when the point is a trend.
+
+## Pattern (placeholder data)
+
+${FN}html
+<div class="tbl"><table>
+  <thead><tr><th>Region</th><th>Actual</th><th>Plan</th><th>Variance</th></tr></thead>
+  <tbody><tr><td>South</td><td>${nf(1586)}</td><td>${nf(1530)}</td><td class="up">${S.symbols?'▲ ':''}${pct(3.6)}</td></tr></tbody>
+</table></div>
+${FN}
+${FN}css
+.tbl { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: calc(var(--u)*2); border-bottom: 1px solid var(--c-line); text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+th { font: 600 var(--s-label) var(--font-text); color: var(--c-text-muted);${S.caps?` text-transform: uppercase; letter-spacing: ${S.track}em;`:''} }
+td { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+${FN}
+
+## Rules
+
+- Text left, numbers right, because digits must line up.
+- The unit in the column header, not in every cell.
+- Only hairlines between rows, no zebra stripes, because they make the data quieter.
+- Sortable when there are more than 10 rows: an arrow ▲▼ in the header shows the direction.
+
+## States
+
+Hover: row in \`--c-card\`. Sorted: header in \`--c-text\`. Phone: the table scrolls inside its card, the first column stays readable.
+
+## Common mistakes
+
+- Numbers left-aligned.
+- The whole page scrolls sideways instead of the table.
+`;
+ files['components/forms.md']=`# Filters and buttons
+
+Part of the skill \`${n}\`. Load \`SKILL.md\` first.
+
+## When
+
+A filter row below the header when readers should narrow down by period or group. At most four filters, because nobody uses more.
+
+## Pattern
+
+${FN}html
+<div class="filters">
+  <label>Region <select id="f-region"><option value="">All regions</option></select></label>
+  <button type="button" class="reset">Reset filters</button>
+</div>
+${FN}
+${FN}css
+.filters { display: flex; flex-wrap: wrap; gap: calc(var(--u)*3); align-items: center; }
+.filters label { font: 600 var(--s-label) var(--font-text); color: var(--c-text-muted);${S.caps?` text-transform: uppercase; letter-spacing: ${S.track}em;`:''} }
+select, button { font: 16px var(--font-text); min-height: 44px; border: var(--bw) solid var(--c-line);
+  border-radius: var(--r); background: var(--c-card); color: var(--c-text); padding: 0 calc(var(--u)*3); }
+:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+${FN}
+
+## Rules
+
+- Filters apply to the whole page: tiles, charts, table and the sentence under the title, because partial filters confuse.
+- First option “All …”, the default is everything.
+- 44px targets and 16px text, because phones zoom in otherwise.
+- Focus always visible, everything usable by keyboard.
+- Filters are not access control: anything in the file can be seen by anyone.
+
+## States
+
+Normal, hover border \`--c-text-muted\`, active (value set) border \`--c-accent\`, disabled 40% opacity. Phone: filters wrap below each other.
+
+## Common mistakes
+
+- The filter changes the chart but not the tiles.
+- The selection is lost on reload, although it could live in the URL hash.
+`;
+ files['js/charts.js']=`// Shared helpers for skill ${n}. Paste unchanged into a <script> on the page.
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = new Intl.NumberFormat('${S.loc}');
+const pct = (v, d = ${S.dec}) => (v >= 0 ? '+' : '−') + Math.abs(v).toLocaleString('${S.loc}', { minimumFractionDigits: d, maximumFractionDigits: d }) + '${isDe()?' %':'%'}';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const charts = [];
+function base() {
+  return { textStyle: { fontFamily: css('--font-text'), color: css('--c-text-muted') },
+    grid: { left: 48, right: 16, top: 32, bottom: 32, containLabel: true },
+    tooltip: { trigger: 'axis', backgroundColor: css('--c-card'), borderColor: css('--c-line'),
+      textStyle: { color: css('--c-text') }, valueFormatter: v => fmt.format(v) },
+    animation: !matchMedia('(prefers-reduced-motion: reduce)').matches, animationDuration: ${S.anim?S.animMs:0},
+    animationEasing: 'cubicOut', animationDurationUpdate: 300 };
+}
+function chart(el, build) { const c = echarts.init(el, null, { renderer: 'svg' }); const draw = () => c.setOption(build(), true);
+  draw(); charts.push(draw); new ResizeObserver(() => c.resize()).observe(el); return c; }
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => charts.forEach(d => d()));
+`;
+ extraFiles(files,n);
+ return files;
+}
+function extraFiles(files,n){
+ const kv=cmp('kpi'),dv=cmp('delta'),bv=cmp('bcy'),tv=cmp('tabs');
+ const KV={plain:'Label and value, no comparison',delta:'Label, value and a comparison value below',spark:'Label, value, comparison value and a sparkline of the last months',periods:'Label, value and three comparison values side by side (month, 3 months, year to date)'};
+ files['components/kpi.md']=files['components/kpi.md'].replace('## Rules',`## Default variant\n\n${KV[kv]}. Use other variants only when the request asks for them.${kv==='spark'?'\n\nSparkline: 2px line in `--c-accent`, last point marked, no axes, 36px high, because it only shows the direction.':''}${kv==='periods'?'\n\nPeriods: three columns with a small label and a comparison value as in `components/delta.md`.':''}\n\n## Rules`);
+ files['components/delta.md']=`# Comparison value
+
+Part of the skill \`${n}\`. Load \`SKILL.md\` first.
+
+## When
+
+Every change vs. previous year, plan or previous month: in tiles, tables and tooltips. The same everywhere, because readers would otherwise have to learn the pattern again.
+
+## Pattern
+
+${FN}html
+<span class="delta up">${S.symbols?'▲ ':''}${pct(2.8)}</span> <span class="ref">vs. prev. year</span>
+${FN}
+${FN}css
+.delta.up { color: var(--c-good); } .delta.down { color: var(--c-bad); }
+.ref { color: var(--c-text-muted); }${dv==='badge'?`
+.delta { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+.delta.up { background: color-mix(in srgb, var(--c-good) 14%, transparent); }
+.delta.down { background: color-mix(in srgb, var(--c-bad) 14%, transparent); }`:''}
+${FN}
+
+## Rules
+
+- Form: ${dv==='badge'?'a badge with a lightly tinted surface':'colored text without a surface'}, because that is the chosen default.
+- Always a sign${S.symbols?', the symbol ▲ ▼':''} and a reference (“vs. prev. year”, “vs. plan”), because the number alone says nothing.
+- A real minus sign (−, U+2212), because the hyphen is too short.
+- Percentages with ${dec()}; percentage points as “pp” when rates are compared.
+- Good and bad depend on the metric: rising costs are \`down\`. When in doubt, ask.
+- Zero: “±${nf(0,+S.dec)}${isDe()?' %':'%'}” in \`--c-text-muted\`, because it is neither good nor bad.
+
+## Common mistakes
+
+- Color only, no sign.
+- Percent and percentage points mixed up.
+`;
+ files['components/tabs.md']=`# Tabs
+
+Part of the skill \`${n}\`. Load \`SKILL.md\` and \`components/forms.md\` first.
+
+## When
+
+Two to five views of the same data (overview, regions, products). Not for steps that follow one another, and not for more than five, then use a dropdown.
+
+## Pattern
+
+${FN}html
+<div class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" aria-controls="p1">Overview</button>
+  <button role="tab" aria-selected="false" aria-controls="p2">Regions</button>
+</div>
+${FN}
+${FN}css
+.tabs button { font: 600 15px var(--font-text); background: none; border: 0; color: var(--c-text-muted); min-height: 44px; padding: 0 calc(var(--u)*3); }
+${tv==='pill'?`.tabs { display: inline-flex; border: 1px solid var(--c-line); border-radius: var(--r); padding: 3px; }
+.tabs [aria-selected=true] { background: var(--c-accent); color: var(--c-on-accent); border-radius: calc(var(--r) - 2px); }`:`.tabs { display: flex; border-bottom: 1px solid var(--c-line); }
+.tabs [aria-selected=true] { color: var(--c-text); box-shadow: inset 0 -2px var(--c-accent); }`}
+${FN}
+
+## Rules
+
+- Form: ${tv==='pill'?'segments with a filled active tab':'text with an underline in `--c-accent`'}.
+- The active tab lives in the hash (\`#regions\`), because links and reloads otherwise jump to the first one.
+- Arrow keys switch between tabs, because that is the usual keyboard behaviour.
+- Re-measure charts in hidden tabs when they are shown (\`resize()\`).
+
+## States
+
+Normal quiet, hover \`--c-text\`, active as above, disabled 40%. Phone: tabs scroll horizontally if they do not fit.
+
+## Common mistakes
+
+- A chart in a hidden tab has width 0.
+`;
+ files['charts/bar-py-cy.md']=`# Bars, year vs. previous year
+
+Part of the skill \`${n}\`. Load \`SKILL.md\`, \`charts/echarts.md\` and \`charts/colors.md\` first.
+
+## When
+
+Monthly or quarterly values where the single period matters (revenue per month). For the trend over many points prefer \`line-two-series.md\`.
+
+## Pattern (placeholder data)
+
+${FN}js
+const m = ['Jan', 'Feb', 'Mar'], cy = [370, 359, 424], py = [365, 350, 401];
+chart.setOption({ ...base(), legend: { top: 0, left: 0 },
+  xAxis: { type: 'category', data: m }, yAxis: { type: 'value', min: 0 },
+  series: [
+${bv==='marker'?`    { name: '2026', type: 'bar', data: cy, barWidth: '55%', itemStyle: { color: css('--c-cy'), borderRadius: [${S.rb}, ${S.rb}, 0, 0] } },
+    { name: '2025', type: 'scatter', data: py, symbol: 'rect', symbolSize: [32, 3], itemStyle: { color: css('--c-text-muted') } }`:`    { name: '2025', type: 'bar', data: py, itemStyle: { color: css('--c-py'), borderRadius: [${S.rb}, ${S.rb}, 0, 0] } },
+    { name: '2026', type: 'bar', data: cy, itemStyle: { color: css('--c-cy'), borderRadius: [${S.rb}, ${S.rb}, 0, 0] },`}
+${bv==='marker'?'':`      label: { show: ${S.values!=='none'}, position: 'top', formatter: p => fmt.format(p.value) } }`}
+  ] });
+${FN}
+
+## Rules
+
+- Form: ${bv==='marker'?'current year as bars, previous year as a horizontal marker above, because that keeps one value per month':'previous year on the left in `--c-py`, current year on the right in `--c-cy`, because people read from old to new'}.
+- Values on the current year: ${VAL[S.values]}; previous year in the tooltip only.
+- The tooltip shows both years and the change as in \`components/delta.md\`.
+- Axis from 0.
+
+## Common mistakes
+
+- Previous year in color, current year grey.
+- Missing months of the current year shown as 0.
+`;
+ files['charts/waterfall.md']=`# Waterfall
+
+Part of the skill \`${n}\`. Load \`SKILL.md\`, \`charts/echarts.md\` and \`charts/colors.md\` first.
+
+## When
+
+A bridge from one total to another: plan to actual, previous year to current year, revenue to profit. At most 8 steps, the rest as “Other”, because it becomes unreadable otherwise.
+
+## Pattern (placeholder data)
+
+${FN}js
+const steps = [['Plan', 4958, 'sum'], ['North', 11], ['South', 56], ['West', -68], ['East', -75], ['Actual', 4882, 'sum']];
+let run = 0; const base_ = [], val = [];
+for (const [n, v, t] of steps) { if (t) { base_.push(0); val.push(v); run = v; }
+  else { base_.push(v >= 0 ? run : run + v); val.push(Math.abs(v)); run += v; } }
+chart.setOption({ ...base(), xAxis: { type: 'category', data: steps.map(s => s[0]) },
+  yAxis: { type: 'value', min: v => Math.floor(v.min * 0.96) },
+  series: [{ type: 'bar', stack: 'w', data: base_, itemStyle: { color: 'transparent' }, tooltip: { show: false } },
+    { type: 'bar', stack: 'w', data: val.map((v, i) => ({ value: v, itemStyle: { color:
+      steps[i][2] ? css('--c-accent') : steps[i][1] >= 0 ? css('--c-good') : css('--c-bad') } })),
+      label: { show: true, position: 'top', formatter: p => { const s = steps[p.dataIndex];
+        return s[2] ? fmt.format(s[1]) : ${S.symbols?"(s[1] >= 0 ? '▲ +' : '▼ −')":"(s[1] >= 0 ? '+' : '−')"} + fmt.format(Math.abs(s[1])); } } }] });
+${FN}
+
+## Rules
+
+- Totals in \`--c-accent\`, growth \`--c-good\`, decline \`--c-bad\`, because the totals are the anchors.
+- Every step with value and sign${S.symbols?' and ▲ ▼':''}.
+- Dashed connector lines in \`--c-text-muted\` between the steps.
+- If the axis does not start at 0, say so in the subtitle, because small steps look exaggerated otherwise.
+- Order: total, steps by size or by business logic, total.
+
+## Common mistakes
+
+- The invisible helper series shows up in the tooltip.
+- A total colored as a difference.
+`;
+ files['SKILL.md']=files['SKILL.md'].replace("| `components/kpi.md` | KPI tiles |","| `charts/bar-py-cy.md` | monthly bars, current year vs. previous year |\n| `charts/waterfall.md` | a bridge from total to total, e.g. plan to actual |\n| `components/kpi.md` | KPI tiles |\n| `components/delta.md` | any change vs. previous year, plan or previous month |\n| `components/tabs.md` | tabs |");
+}
+function skillFiles(){
+ const f=genSkill();
+ $('files').innerHTML=Object.entries(f).map(([k,v],i)=>`<p><b>${k}</b> <button class="btn gh" type="button" data-f="${i}" style="min-height:32px;padding:2px 10px">copy</button></p><pre id="sf${i}"></pre>`).join('');
+ Object.values(f).forEach((v,i)=>$('sf'+i).textContent=v);
+ $('files').querySelectorAll('[data-f]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText($('sf'+b.dataset.f).textContent);$('zmsg').textContent='Copied.'}catch(e){$('zmsg').textContent='Copying failed.'}});
+ if(!$('sname').value)$('sname').placeholder=skillName();
+}
+// ZIP without a library (stored, not compressed)
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c}return b=>{let c=~0;for(const x of b)c=t[(c^x)&255]^(c>>>8);return ~c>>>0}})();
+function zip(entries){
+ const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+ for(const [name,data] of entries){
+  const nb=enc.encode(name),db=typeof data==='string'?enc.encode(data):data,crc=CRC(db);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint32(14,crc,true);h.setUint32(18,db.length,true);h.setUint32(22,db.length,true);h.setUint16(26,nb.length,true);
+  parts.push(new Uint8Array(h.buffer),nb,db);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x800,true);c.setUint32(16,crc,true);c.setUint32(20,db.length,true);c.setUint32(24,db.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+  cen.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+db.length;
+ }
+ const cs=cen.reduce((s,a)=>s+a.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,entries.length,true);e.setUint16(10,entries.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/zip'});
+}
+function skillZip(){
+ const n=skillName(),f=genSkill(),ent=Object.entries(f).map(([k,v])=>[n+'/'+k,v]);
+ if(S.logo){const b=atob(S.logo.split(',')[1]);ent.push([n+'/assets/'+logoName(),Uint8Array.from(b,c=>c.charCodeAt(0))])}
+ return [n,zip(ent)];
+}
+// Inside a Claude artifact the downloads capability is used; in a normal browser (local file, GitHub Pages) a plain download link.
+const inArtifact=!!window.claude;
+let DL=null;(async()=>{if(!inArtifact)return;try{DL=await window.claude?.use?.('downloads')}catch(e){DL=null}if(!DL)$('zmsg').textContent='Downloading is not available here. Copy the files one by one from the list below, or open the builder from GitHub.'})();
+const DONE=n=>n+'.zip saved. In claude.ai: Settings, Capabilities, Skills, upload skill.';
+$('zip').onclick=async()=>{
+ const [n,blob]=skillZip();
+ if(!inArtifact){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=n+'.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$('zmsg').textContent=DONE(n);return}
+ if(!DL){$('zmsg').textContent='Downloading is not available here. Copy the files one by one from the list below, or open the builder from GitHub.';return}
+ try{await DL.save({filename:n+'.zip',data:blob});$('zmsg').textContent=DONE(n)}catch(e){$('zmsg').textContent=e?.code==='declined'?'Cancelled.':'Saving failed ('+(e?.code||'error')+').'}
+};
+$('sname').addEventListener('input',()=>skillFiles());
+window.__skillZip=skillZip;window.__genSkill=genSkill;window.__setStyle=(k)=>{S=JSON.parse(JSON.stringify(PRE[k]));cur=k;ctrls();apply()};
+
+hot?.snapshot?.(()=>({S,cur,view,mob}));
+const start=d=>{if(d?.S){S=d.S;cur=d.cur;view=d.view;mob=d.mob}ctrls();apply()};
+hot?.ready?hot.ready(start):start(null);
+}
+</script>
+</body>
+</html>

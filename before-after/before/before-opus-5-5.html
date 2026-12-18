@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umsatz-Dashboard</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface-1: #ffffff;
+  --text-primary: #191919; --text-secondary: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --series-1: #257de0; --plan: #8a8a8a;
+  --good: #006c10; --bad: #c62f30;
+  --div-neg: #ec4647; --div-pos: #257de0; --div-mid: #efefef;
+  --hover: rgba(11,11,11,0.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --series-1: #338ced; --plan: #8c8c8c;
+    --good: #53c556; --bad: #eb6263;
+    --div-neg: #eb6263; --div-pos: #338ced; --div-mid: #383838;
+    --hover: rgba(255,255,255,0.06);
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface-1: #191919;
+  --text-primary: #efefef; --text-secondary: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+  --series-1: #338ced; --plan: #8c8c8c;
+  --good: #53c556; --bad: #eb6263;
+  --div-neg: #eb6263; --div-pos: #338ced; --div-mid: #383838;
+  --hover: rgba(255,255,255,0.06);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+.viz-root {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--page); color: var(--text-primary);
+  min-height: 100vh; padding: 24px clamp(12px, 3vw, 32px) 48px;
+}
+.wrap { max-width: 1240px; margin: 0 auto; }
+header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+h1 { font-size: 22px; margin: 0 0 4px; font-weight: 650; }
+.sub { color: var(--text-secondary); font-size: 13px; margin: 0; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-secondary); }
+select, button {
+  font: inherit; font-size: 14px; color: var(--text-primary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; min-height: 36px;
+}
+button { cursor: pointer; }
+select:focus-visible, button:focus-visible { outline: 2px solid var(--series-1); outline-offset: 1px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+.kpi .lbl { font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; }
+.kpi .val { font-size: 28px; font-weight: 650; letter-spacing: -0.01em; }
+.kpi .delta { font-size: 13px; margin-top: 6px; color: var(--text-secondary); }
+.up { color: var(--good); font-weight: 600; }
+.down { color: var(--bad); font-weight: 600; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 12px; margin-bottom: 12px; }
+@media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+.card h2 { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
+.card .note { font-size: 12px; color: var(--text-secondary); margin: 0 0 10px; }
+.legend { display: flex; gap: 16px; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font-family: inherit; }
+.tick { font-size: 11px; fill: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.lab { font-size: 12px; fill: var(--text-primary); }
+.lab2 { font-size: 11px; fill: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.hit { fill: transparent; cursor: default; }
+.hit:hover, .hit:focus { fill: var(--hover); outline: none; }
+.cell:hover rect.c, .cell:focus rect.c { stroke: var(--text-primary); stroke-width: 1.5; }
+.cell:focus { outline: none; }
+#tip {
+  position: fixed; pointer-events: none; z-index: 10; display: none;
+  background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.12);
+  min-width: 140px;
+}
+#tip .t { color: var(--text-secondary); margin-bottom: 4px; }
+#tip .r { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+#tip .r b { font-variant-numeric: tabular-nums; }
+#tip .k { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 7px 8px; text-align: right; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+th { color: var(--text-secondary); font-weight: 600; cursor: pointer; user-select: none; white-space: nowrap; }
+th[aria-sort="ascending"]::after { content: " ▲"; font-size: 9px; }
+th[aria-sort="descending"]::after { content: " ▼"; font-size: 9px; }
+tfoot td { font-weight: 650; border-top: 1px solid var(--axis); border-bottom: none; }
+.tablewrap { overflow-x: auto; }
+.foot { font-size: 12px; color: var(--text-secondary); margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Umsatz-Dashboard</h1>
+      <p class="sub" id="subtitle">Ist vs. Plan nach Monat, Region und Produktgruppe · Beispieldaten</p>
+    </div>
+    <div class="filters">
+      <label>Zeitraum
+        <select id="fPeriod">
+          <option value="ytd26">2026 bis Nov (YTD)</option>
+          <option value="y25">2025 gesamt</option>
+          <option value="l12">Letzte 12 Monate</option>
+          <option value="all">Alle Monate</option>
+        </select>
+      </label>
+      <label>Region <select id="fRegion"></select></label>
+      <label>Produktgruppe <select id="fProd"></select></label>
+      <button id="themeBtn" type="button" aria-label="Hell/Dunkel umschalten">◐ Modus</button>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpis" aria-label="Kennzahlen"></section>
+
+  <section class="card" style="margin-bottom:12px">
+    <h2>Umsatz pro Monat</h2>
+    <p class="note">Ist-Umsatz gegen Plan, in Tausend Euro</p>
+    <div class="legend">
+      <span><svg width="18" height="8"><line x1="0" y1="4" x2="18" y2="4" stroke="var(--series-1)" stroke-width="2.5"/></svg>Ist</span>
+      <span><svg width="18" height="8"><line x1="0" y1="4" x2="18" y2="4" stroke="var(--plan)" stroke-width="2" stroke-dasharray="4 3"/></svg>Plan</span>
+    </div>
+    <div id="lineChart"></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Umsatz nach Region</h2>
+      <p class="note">Balken = Ist, Strich = Plan, in Tausend Euro; rechts die Abweichung zum Plan</p>
+      <div id="regionChart"></div>
+    </section>
+    <section class="card">
+      <h2>Umsatz nach Produktgruppe</h2>
+      <p class="note">Balken = Ist, Strich = Plan, in Tausend Euro; rechts die Abweichung zum Plan</p>
+      <div id="prodChart"></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-bottom:12px">
+    <h2>Abweichung vom Plan: Region × Produktgruppe</h2>
+    <p class="note">Blau = über Plan, Rot = unter Plan, Grau = im Plan. Gilt für den gewählten Zeitraum (Region- und Produktfilter wirken hier nicht).</p>
+    <div id="heat"></div>
+  </section>
+
+  <section class="card">
+    <h2>Detailtabelle</h2>
+    <p class="note">Klick auf eine Spaltenüberschrift sortiert</p>
+    <div class="tablewrap"><table id="tbl"></table></div>
+  </section>
+
+  <p class="foot">Erfundene Beispieldaten · Monate 01/2025 bis 11/2026 · Vergleich zum Vorjahr jeweils mit denselben Monaten des Vorjahres.</p>
+</div>
+<div id="tip" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+const CSV = `monat,region,produktgruppe,umsatz_eur,plan_eur,menge
+2025-01,Nord,Möbel,31291.8,34440.0,75
+2025-01,Nord,Leuchten,14801.88,14760.0,180
+2025-01,Nord,Textilien,11126.98,12300.0,240
+2025-01,Nord,Küche,21836.95,21320.0,137
+2025-01,Nord,Deko,7881.91,7380.0,317
+2025-01,Süd,Möbel,45431.93,43050.0,111
+2025-01,Süd,Leuchten,19561.54,18450.0,232
+2025-01,Süd,Textilien,14415.36,15375.0,324
+2025-01,Süd,Küche,24160.27,26650.0,156
+2025-01,Süd,Deko,9113.54,9225.0,376
+2025-01,West,Möbel,39567.67,37884.0,96
+2025-01,West,Leuchten,15106.85,16236.0,173
+2025-01,West,Textilien,15088.37,13530.0,350
+2025-01,West,Küche,25169.45,23452.0,165
+2025-01,West,Deko,8144.47,8118.0,312
+2025-01,Ost,Möbel,23184.54,24108.0,56
+2025-01,Ost,Leuchten,9816.53,10332.0,115
+2025-01,Ost,Textilien,9387.95,8610.0,213
+2025-01,Ost,Küche,15201.31,14924.0,90
+2025-01,Ost,Deko,5427.44,5166.0,214
+2025-02,Nord,Möbel,32148.44,32760.0,76
+2025-02,Nord,Leuchten,14328.83,14040.0,169
+2025-02,Nord,Textilien,10622.99,11700.0,236
+2025-02,Nord,Küche,21497.51,20280.0,136
+2025-02,Nord,Deko,7004.89,7020.0,292
+2025-02,Süd,Möbel,38577.95,40950.0,91
+2025-02,Süd,Leuchten,19345.29,17550.0,227
+2025-02,Süd,Textilien,14688.14,14625.0,311
+2025-02,Süd,Küche,23674.01,25350.0,142
+2025-02,Süd,Deko,7824.96,8775.0,319
+2025-02,West,Möbel,39381.51,36036.0,90
+2025-02,West,Leuchten,15897.35,15444.0,186
+2025-02,West,Textilien,12814.75,12870.0,277
+2025-02,West,Küche,24374.19,22308.0,154
+2025-02,West,Deko,7641.93,7722.0,305
+2025-02,Ost,Möbel,25295.64,22932.0,63
+2025-02,Ost,Leuchten,9935.63,9828.0,118
+2025-02,Ost,Textilien,8523.67,8190.0,186
+2025-02,Ost,Küche,15217.44,14196.0,95
+2025-02,Ost,Deko,4889.11,4914.0,203
+2025-03,Nord,Möbel,38019.29,38640.0,89
+2025-03,Nord,Leuchten,15642.06,16560.0,175
+2025-03,Nord,Textilien,14315.49,13800.0,321
+2025-03,Nord,Küche,23680.19,23920.0,148
+2025-03,Nord,Deko,8259.17,8280.0,344
+2025-03,Süd,Möbel,45519.2,48300.0,108
+2025-03,Süd,Leuchten,20755.97,20700.0,252
+2025-03,Süd,Textilien,18524.95,17250.0,414
+2025-03,Süd,Küche,32822.54,29900.0,212
+2025-03,Süd,Deko,9894.58,10350.0,412
+2025-03,West,Möbel,38407.03,42504.0,93
+2025-03,West,Leuchten,19462.34,18216.0,229
+2025-03,West,Textilien,15008.48,15180.0,349
+2025-03,West,Küche,29262.74,26312.0,189
+2025-03,West,Deko,9062.42,9108.0,347
+2025-03,Ost,Möbel,25532.01,27048.0,61
+2025-03,Ost,Leuchten,10469.88,11592.0,126
+2025-03,Ost,Textilien,9454.38,9660.0,209
+2025-03,Ost,Küche,14791.11,16744.0,88
+2025-03,Ost,Deko,5908.17,5796.0,247
+2025-04,Nord,Möbel,37041.35,41160.0,91
+2025-04,Nord,Leuchten,16572.45,17640.0,197
+2025-04,Nord,Textilien,15588.54,14700.0,362
+2025-04,Nord,Küche,26510.27,25480.0,168
+2025-04,Nord,Deko,8089.2,8820.0,318
+2025-04,Süd,Möbel,52475.69,51450.0,128
+2025-04,Süd,Leuchten,24431.06,22050.0,287
+2025-04,Süd,Textilien,19347.28,18375.0,414
+2025-04,Süd,Küche,29732.06,31850.0,187
+2025-04,Süd,Deko,12237.6,11025.0,508
+2025-04,West,Möbel,45327.3,45276.0,103
+2025-04,West,Leuchten,20188.95,19404.0,248
+2025-04,West,Textilien,17269.97,16170.0,400
+2025-04,West,Küche,26723.05,28028.0,166
+2025-04,West,Deko,10419.16,9702.0,418
+2025-04,Ost,Möbel,26714.7,28812.0,61
+2025-04,Ost,Leuchten,11180.77,12348.0,137
+2025-04,Ost,Textilien,9182.08,10290.0,201
+2025-04,Ost,Küche,17208.47,17836.0,110
+2025-04,Ost,Deko,5471.33,6174.0,219
+2025-05,Nord,Möbel,40263.82,42000.0,94
+2025-05,Nord,Leuchten,17248.5,18000.0,195
+2025-05,Nord,Textilien,16615.62,15000.0,372
+2025-05,Nord,Küche,27902.82,26000.0,168
+2025-05,Nord,Deko,9042.37,9000.0,359
+2025-05,Süd,Möbel,50438.88,52500.0,121
+2025-05,Süd,Leuchten,23463.89,22500.0,264
+2025-05,Süd,Textilien,18296.21,18750.0,394
+2025-05,Süd,Küche,35787.35,32500.0,213
+2025-05,Süd,Deko,11370.87,11250.0,470
+2025-05,West,Möbel,45665.79,46200.0,111
+2025-05,West,Leuchten,18319.89,19800.0,220
+2025-05,West,Textilien,17996.15,16500.0,385
+2025-05,West,Küche,28805.48,28600.0,185
+2025-05,West,Deko,9940.04,9900.0,416
+2025-05,Ost,Möbel,27003.72,29400.0,67
+2025-05,Ost,Leuchten,12267.27,12600.0,143
+2025-05,Ost,Textilien,10283.5,10500.0,219
+2025-05,Ost,Küche,17347.84,18200.0,107
+2025-05,Ost,Deko,5942.33,6300.0,238
+2025-06,Nord,Möbel,42583.66,39900.0,101
+2025-06,Nord,Leuchten,16967.44,17100.0,196
+2025-06,Nord,Textilien,14188.62,14250.0,303
+2025-06,Nord,Küche,26458.26,24700.0,170
+2025-06,Nord,Deko,9198.74,8550.0,381
+2025-06,Süd,Möbel,46659.08,49875.0,116
+2025-06,Süd,Leuchten,23317.32,21375.0,278
+2025-06,Süd,Textilien,17419.21,17812.5,398
+2025-06,Süd,Küche,33464.75,30875.0,213
+2025-06,Süd,Deko,11870.47,10687.5,468
+2025-06,West,Möbel,40274.44,43890.0,96
+2025-06,West,Leuchten,19136.54,18810.0,226
+2025-06,West,Textilien,14206.67,15675.0,323
+2025-06,West,Küche,27533.86,27170.0,173
+2025-06,West,Deko,8760.42,9405.0,343
+2025-06,Ost,Möbel,26375.53,27930.0,63
+2025-06,Ost,Leuchten,10825.06,11970.0,124
+2025-06,Ost,Textilien,11063.97,9975.0,238
+2025-06,Ost,Küche,18055.8,17290.0,116
+2025-06,Ost,Deko,6304.4,5985.0,244
+2025-07,Nord,Möbel,38980.15,37800.0,93
+2025-07,Nord,Leuchten,15332.14,16200.0,186
+2025-07,Nord,Textilien,12822.96,13500.0,280
+2025-07,Nord,Küche,22056.98,23400.0,132
+2025-07,Nord,Deko,7928.23,8100.0,330
+2025-07,Süd,Möbel,50388.68,47250.0,119
+2025-07,Süd,Leuchten,17894.99,20250.0,202
+2025-07,Süd,Textilien,14943.06,16875.0,320
+2025-07,Süd,Küche,30554.5,29250.0,192
+2025-07,Süd,Deko,11184.75,10125.0,441
+2025-07,West,Möbel,44371.75,41580.0,107
+2025-07,West,Leuchten,18481.69,17820.0,220
+2025-07,West,Textilien,16363.79,14850.0,357
+2025-07,West,Küche,23983.31,25740.0,149
+2025-07,West,Deko,9934.53,8910.0,412
+2025-07,Ost,Möbel,27644.12,26460.0,68
+2025-07,Ost,Leuchten,11833.71,11340.0,145
+2025-07,Ost,Textilien,9198.36,9450.0,214
+2025-07,Ost,Küche,15815.16,16380.0,101
+2025-07,Ost,Deko,5583.92,5670.0,213
+2025-08,Nord,Möbel,40890.83,39060.0,95
+2025-08,Nord,Leuchten,18581.2,16740.0,225
+2025-08,Nord,Textilien,12685.51,13950.0,289
+2025-08,Nord,Küche,23128.94,24180.0,150
+2025-08,Nord,Deko,8454.68,8370.0,333
+2025-08,Süd,Möbel,49538.19,48825.0,121
+2025-08,Süd,Leuchten,18979.47,20925.0,226
+2025-08,Süd,Textilien,15840.01,17437.5,339
+2025-08,Süd,Küche,29166.21,30225.0,185
+2025-08,Süd,Deko,10853.71,10462.5,414
+2025-08,West,Möbel,43771.63,42966.0,103
+2025-08,West,Leuchten,17901.82,18414.0,205
+2025-08,West,Textilien,15054.01,15345.0,325
+2025-08,West,Küche,24205.51,26598.0,152
+2025-08,West,Deko,9564.0,9207.0,399
+2025-08,Ost,Möbel,28547.8,27342.0,67
+2025-08,Ost,Leuchten,11028.91,11718.0,125
+2025-08,Ost,Textilien,8647.95,9765.0,188
+2025-08,Ost,Küche,16840.06,16926.0,103
+2025-08,Ost,Deko,5598.5,5859.0,234
+2025-09,Nord,Möbel,43802.88,42840.0,108
+2025-09,Nord,Leuchten,18593.46,18360.0,222
+2025-09,Nord,Textilien,16993.91,15300.0,378
+2025-09,Nord,Küche,25025.69,26520.0,158
+2025-09,Nord,Deko,9740.78,9180.0,383
+2025-09,Süd,Möbel,55578.92,53550.0,126
+2025-09,Süd,Leuchten,25583.53,22950.0,300
+2025-09,Süd,Textilien,21283.19,19125.0,481
+2025-09,Süd,Küche,36030.92,33150.0,235
+2025-09,Süd,Deko,12593.25,11475.0,499
+2025-09,West,Möbel,52509.38,47124.0,131
+2025-09,West,Leuchten,18899.48,20196.0,230
+2025-09,West,Textilien,16198.62,16830.0,349
+2025-09,West,Küche,28185.58,29172.0,179
+2025-09,West,Deko,10216.26,10098.0,408
+2025-09,Ost,Möbel,32065.3,29988.0,77
+2025-09,Ost,Leuchten,11889.34,12852.0,142
+2025-09,Ost,Textilien,9820.08,10710.0,227
+2025-09,Ost,Küche,20570.88,18564.0,133
+2025-09,Ost,Deko,6942.74,6426.0,283
+2025-10,Nord,Möbel,48575.48,45360.0,117
+2025-10,Nord,Leuchten,17500.08,19440.0,203
+2025-10,Nord,Textilien,17098.16,16200.0,366
+2025-10,Nord,Küche,29694.17,28080.0,195
+2025-10,Nord,Deko,8596.41,9720.0,334
+2025-10,Süd,Möbel,61445.27,56700.0,148
+2025-10,Süd,Leuchten,24723.57,24300.0,304
+2025-10,Süd,Textilien,19669.63,20250.0,457
+2025-10,Süd,Küche,35239.8,35100.0,223
+2025-10,Süd,Deko,11152.86,12150.0,447
+2025-10,West,Möbel,44932.79,49896.0,109
+2025-10,West,Leuchten,20530.06,21384.0,236
+2025-10,West,Textilien,15859.47,17820.0,356
+2025-10,West,Küche,33017.37,30888.0,199
+2025-10,West,Deko,10160.6,10692.0,408
+2025-10,Ost,Möbel,30663.97,31752.0,76
+2025-10,Ost,Leuchten,12591.31,13608.0,152
+2025-10,Ost,Textilien,10004.92,11340.0,225
+2025-10,Ost,Küche,19561.71,19656.0,121
+2025-10,Ost,Deko,7313.69,6804.0,304
+2025-11,Nord,Möbel,57130.83,51240.0,143
+2025-11,Nord,Leuchten,20225.43,21960.0,238
+2025-11,Nord,Textilien,16892.9,18300.0,377
+2025-11,Nord,Küche,29161.63,31720.0,189
+2025-11,Nord,Deko,11019.51,10980.0,458
+2025-11,Süd,Möbel,66254.42,64050.0,150
+2025-11,Süd,Leuchten,26623.58,27450.0,309
+2025-11,Süd,Textilien,21316.89,22875.0,457
+2025-11,Süd,Küche,40696.94,39650.0,245
+2025-11,Süd,Deko,15322.7,13725.0,612
+2025-11,West,Möbel,61422.93,56364.0,150
+2025-11,West,Leuchten,23467.26,24156.0,279
+2025-11,West,Textilien,20842.82,20130.0,456
+2025-11,West,Küche,38321.18,34892.0,230
+2025-11,West,Deko,12132.92,12078.0,501
+2025-11,Ost,Möbel,37447.92,35868.0,89
+2025-11,Ost,Leuchten,15686.75,15372.0,177
+2025-11,Ost,Textilien,13667.9,12810.0,291
+2025-11,Ost,Küche,22176.36,22204.0,136
+2025-11,Ost,Deko,8153.23,7686.0,317
+2025-12,Nord,Möbel,56330.43,58800.0,134
+2025-12,Nord,Leuchten,24182.2,25200.0,296
+2025-12,Nord,Textilien,22128.2,21000.0,509
+2025-12,Nord,Küche,35553.21,36400.0,215
+2025-12,Nord,Deko,13526.49,12600.0,526
+2025-12,Süd,Möbel,76836.8,73500.0,180
+2025-12,Süd,Leuchten,33671.11,31500.0,393
+2025-12,Süd,Textilien,28160.41,26250.0,618
+2025-12,Süd,Küche,41725.81,45500.0,267
+2025-12,Süd,Deko,16342.86,15750.0,629
+2025-12,West,Möbel,61072.86,64680.0,150
+2025-12,West,Leuchten,26522.73,27720.0,323
+2025-12,West,Textilien,22792.03,23100.0,489
+2025-12,West,Küche,41259.24,40040.0,251
+2025-12,West,Deko,15430.89,13860.0,621
+2025-12,Ost,Möbel,37438.18,41160.0,87
+2025-12,Ost,Leuchten,17462.46,17640.0,203
+2025-12,Ost,Textilien,13012.63,14700.0,295
+2025-12,Ost,Küche,26544.76,25480.0,163
+2025-12,Ost,Deko,9199.28,8820.0,384
+2026-01,Nord,Möbel,40085.85,36162.0,99
+2026-01,Nord,Leuchten,17345.57,15498.0,207
+2026-01,Nord,Textilien,13183.23,12915.0,284
+2026-01,Nord,Küche,21797.35,22386.0,134
+2026-01,Nord,Deko,8616.77,7749.0,352
+2026-01,Süd,Möbel,41411.98,45202.5,99
+2026-01,Süd,Leuchten,18914.36,19372.5,219
+2026-01,Süd,Textilien,17339.41,16143.75,382
+2026-01,Süd,Küche,30988.02,27982.5,193
+2026-01,Süd,Deko,10994.45,9686.25,433
+2026-01,West,Möbel,34352.41,39778.2,80
+2026-01,West,Leuchten,15053.72,17047.8,183
+2026-01,West,Textilien,13034.32,14206.5,276
+2026-01,West,Küche,22251.68,24624.6,138
+2026-01,West,Deko,7837.02,8523.9,318
+2026-01,Ost,Möbel,20805.18,25313.4,50
+2026-01,Ost,Leuchten,10011.47,10848.6,112
+2026-01,Ost,Textilien,7463.36,9040.5,163
+2026-01,Ost,Küche,13362.21,15670.2,83
+2026-01,Ost,Deko,5085.62,5424.3,197
+2026-02,Nord,Möbel,33137.51,34398.0,79
+2026-02,Nord,Leuchten,15639.01,14742.0,187
+2026-02,Nord,Textilien,12578.08,12285.0,269
+2026-02,Nord,Küche,20314.69,21294.0,126
+2026-02,Nord,Deko,6879.11,7371.0,282
+2026-02,Süd,Möbel,49868.58,42997.5,125
+2026-02,Süd,Leuchten,21013.96,18427.5,251
+2026-02,Süd,Textilien,15333.95,15356.25,336
+2026-02,Süd,Küche,28338.47,26617.5,173
+2026-02,Süd,Deko,10444.54,9213.75,432
+2026-02,West,Möbel,32669.8,37837.8,78
+2026-02,West,Leuchten,13944.86,16216.2,169
+2026-02,West,Textilien,12351.89,13513.5,281
+2026-02,West,Küche,21108.95,23423.4,129
+2026-02,West,Deko,8523.41,8108.1,338
+2026-02,Ost,Möbel,20526.32,24078.6,47
+2026-02,Ost,Leuchten,9233.03,10319.4,104
+2026-02,Ost,Textilien,8281.43,8599.5,187
+2026-02,Ost,Küche,14223.62,14905.8,91
+2026-02,Ost,Deko,4489.42,5159.7,179
+2026-03,Nord,Möbel,36935.15,40572.0,88
+2026-03,Nord,Leuchten,17648.15,17388.0,204
+2026-03,Nord,Textilien,13988.82,14490.0,306
+2026-03,Nord,Küche,23414.98,25116.0,153
+2026-03,Nord,Deko,9542.49,8694.0,369
+2026-03,Süd,Möbel,49582.82,50715.0,123
+2026-03,Süd,Leuchten,24574.89,21735.0,290
+2026-03,Süd,Textilien,18273.75,18112.5,390
+2026-03,Süd,Küche,33446.36,31395.0,203
+2026-03,Süd,Deko,11183.51,10867.5,434
+2026-03,West,Möbel,43437.68,44629.2,104
+2026-03,West,Leuchten,18641.33,19126.8,226
+2026-03,West,Textilien,14631.44,15939.0,337
+2026-03,West,Küche,26764.7,27627.6,168
+2026-03,West,Deko,10049.54,9563.4,395
+2026-03,Ost,Möbel,29064.51,28400.4,68
+2026-03,Ost,Leuchten,11436.09,12171.6,135
+2026-03,Ost,Textilien,8499.05,10143.0,190
+2026-03,Ost,Küche,17925.03,17581.2,115
+2026-03,Ost,Deko,5071.74,6085.8,209
+2026-04,Nord,Möbel,45273.37,43218.0,103
+2026-04,Nord,Leuchten,19446.23,18522.0,218
+2026-04,Nord,Textilien,16664.68,15435.0,387
+2026-04,Nord,Küche,24927.95,26754.0,152
+2026-04,Nord,Deko,9439.67,9261.0,372
+2026-04,Süd,Möbel,55505.71,54022.5,128
+2026-04,Süd,Leuchten,21459.79,23152.5,245
+2026-04,Süd,Textilien,18365.07,19293.75,414
+2026-04,Süd,Küche,34631.03,33442.5,217
+2026-04,Süd,Deko,10658.85,11576.25,414
+2026-04,West,Möbel,44675.89,47539.8,107
+2026-04,West,Leuchten,19628.87,20374.2,237
+2026-04,West,Textilien,15127.82,16978.5,330
+2026-04,West,Küche,30062.47,29429.4,179
+2026-04,West,Deko,8726.48,10187.1,335
+2026-04,Ost,Möbel,28230.48,30252.6,69
+2026-04,Ost,Leuchten,12745.86,12965.4,146
+2026-04,Ost,Textilien,10487.12,10804.5,225
+2026-04,Ost,Küche,15854.09,18727.8,102
+2026-04,Ost,Deko,5817.28,6482.7,231
+2026-05,Nord,Möbel,48079.16,44100.0,111
+2026-05,Nord,Leuchten,17819.13,18900.0,219
+2026-05,Nord,Textilien,14803.72,15750.0,318
+2026-05,Nord,Küche,30813.38,27300.0,191
+2026-05,Nord,Deko,9364.11,9450.0,388
+2026-05,Süd,Möbel,60041.05,55125.0,150
+2026-05,Süd,Leuchten,25286.33,23625.0,296
+2026-05,Süd,Textilien,22634.59,19687.5,508
+2026-05,Süd,Küche,31954.17,34125.0,208
+2026-05,Süd,Deko,12966.03,11812.5,499
+2026-05,West,Möbel,42360.54,48510.0,103
+2026-05,West,Leuchten,20788.24,20790.0,236
+2026-05,West,Textilien,15505.63,17325.0,349
+2026-05,West,Küche,26996.7,30030.0,176
+2026-05,West,Deko,11268.65,10395.0,430
+2026-05,Ost,Möbel,31414.4,30870.0,76
+2026-05,Ost,Leuchten,13296.9,13230.0,161
+2026-05,Ost,Textilien,9564.99,11025.0,210
+2026-05,Ost,Küche,15415.29,19110.0,97
+2026-05,Ost,Deko,6609.36,6615.0,273
+2026-06,Nord,Möbel,42173.93,41895.0,97
+2026-06,Nord,Leuchten,19402.06,17955.0,230
+2026-06,Nord,Textilien,16807.65,14962.5,372
+2026-06,Nord,Küche,26864.04,25935.0,169
+2026-06,Nord,Deko,9999.89,8977.5,407
+2026-06,Süd,Möbel,52096.8,52368.75,121
+2026-06,Süd,Leuchten,24316.6,22443.75,285
+2026-06,Süd,Textilien,18697.75,18703.12,429
+2026-06,Süd,Küche,33858.88,32418.75,212
+2026-06,Süd,Deko,10526.31,11221.88,412
+2026-06,West,Möbel,39795.68,46084.5,96
+2026-06,West,Leuchten,17207.34,19750.5,211
+2026-06,West,Textilien,16235.53,16458.75,357
+2026-06,West,Küche,28680.95,28528.5,181
+2026-06,West,Deko,9494.02,9875.25,379
+2026-06,Ost,Möbel,23736.62,29326.5,59
+2026-06,Ost,Leuchten,10482.7,12568.5,118
+2026-06,Ost,Textilien,8637.99,10473.75,193
+2026-06,Ost,Küche,15622.21,18154.5,102
+2026-06,Ost,Deko,6088.86,6284.25,233
+2026-07,Nord,Möbel,41048.45,39690.0,94
+2026-07,Nord,Leuchten,19083.79,17010.0,234
+2026-07,Nord,Textilien,15056.08,14175.0,328
+2026-07,Nord,Küche,24630.06,24570.0,151
+2026-07,Nord,Deko,9403.36,8505.0,383
+2026-07,Süd,Möbel,50266.92,49612.5,120
+2026-07,Süd,Leuchten,23918.3,21262.5,279
+2026-07,Süd,Textilien,18344.99,17718.75,412
+2026-07,Süd,Küche,31412.09,30712.5,202
+2026-07,Süd,Deko,11270.32,10631.25,455
+2026-07,West,Möbel,42236.9,43659.0,96
+2026-07,West,Leuchten,20119.55,18711.0,234
+2026-07,West,Textilien,13453.11,15592.5,298
+2026-07,West,Küche,23988.2,27027.0,146
+2026-07,West,Deko,9134.77,9355.5,357
+2026-07,Ost,Möbel,24985.28,27783.0,61
+2026-07,Ost,Leuchten,9648.74,11907.0,115
+2026-07,Ost,Textilien,9115.56,9922.5,212
+2026-07,Ost,Küche,14298.88,17199.0,88
+2026-07,Ost,Deko,5073.24,5953.5,194
+2026-08,Nord,Möbel,38125.06,41013.0,90
+2026-08,Nord,Leuchten,16088.03,17577.0,182
+2026-08,Nord,Textilien,16525.74,14647.5,364
+2026-08,Nord,Küche,22590.61,25389.0,137
+2026-08,Nord,Deko,8366.86,8788.5,345
+2026-08,Süd,Möbel,53535.01,51266.25,133
+2026-08,Süd,Leuchten,20534.1,21971.25,234
+2026-08,Süd,Textilien,20884.03,18309.38,451
+2026-08,Süd,Küche,35650.63,31736.25,230
+2026-08,Süd,Deko,11574.75,10985.62,481
+2026-08,West,Möbel,44348.06,45114.3,101
+2026-08,West,Leuchten,20855.48,19334.7,257
+2026-08,West,Textilien,16380.14,16112.25,376
+2026-08,West,Küche,27230.81,27927.9,178
+2026-08,West,Deko,10421.09,9667.35,434
+2026-08,Ost,Möbel,29192.82,28709.1,71
+2026-08,Ost,Leuchten,12520.96,12303.9,141
+2026-08,Ost,Textilien,8454.41,10253.25,191
+2026-08,Ost,Küche,15387.59,17772.3,91
+2026-08,Ost,Deko,5783.59,6151.95,221
+2026-09,Nord,Möbel,50040.0,44982.0,114
+2026-09,Nord,Leuchten,20399.04,19278.0,241
+2026-09,Nord,Textilien,16402.71,16065.0,365
+2026-09,Nord,Küche,28382.53,27846.0,177
+2026-09,Nord,Deko,8687.4,9639.0,342
+2026-09,Süd,Möbel,58884.45,56227.5,140
+2026-09,Süd,Leuchten,23468.26,24097.5,263
+2026-09,Süd,Textilien,20275.08,20081.25,432
+2026-09,Süd,Küche,37649.96,34807.5,228
+2026-09,Süd,Deko,11717.92,12048.75,471
+2026-09,West,Möbel,48122.4,49480.2,113
+2026-09,West,Leuchten,19506.94,21205.8,233
+2026-09,West,Textilien,15802.54,17671.5,337
+2026-09,West,Küche,28643.76,30630.6,183
+2026-09,West,Deko,9386.04,10602.9,392
+2026-09,Ost,Möbel,31294.28,31487.4,77
+2026-09,Ost,Leuchten,13293.66,13494.6,156
+2026-09,Ost,Textilien,10758.92,11245.5,244
+2026-09,Ost,Küche,17061.79,19492.2,107
+2026-09,Ost,Deko,5599.5,6747.3,213
+2026-10,Nord,Möbel,46691.58,47628.0,116
+2026-10,Nord,Leuchten,20596.6,20412.0,240
+2026-10,Nord,Textilien,17447.12,17010.0,388
+2026-10,Nord,Küche,28735.86,29484.0,184
+2026-10,Nord,Deko,10528.87,10206.0,427
+2026-10,Süd,Möbel,57916.73,59535.0,136
+2026-10,Süd,Leuchten,24864.46,25515.0,287
+2026-10,Süd,Textilien,23001.99,21262.5,520
+2026-10,Süd,Küche,38868.99,36855.0,238
+2026-10,Süd,Deko,13342.83,12757.5,559
+2026-10,West,Möbel,48970.75,52390.8,119
+2026-10,West,Leuchten,22934.22,22453.2,272
+2026-10,West,Textilien,17053.77,18711.0,378
+2026-10,West,Küche,34846.89,32432.4,220
+2026-10,West,Deko,10912.68,11226.6,444
+2026-10,Ost,Möbel,27651.74,33339.6,63
+2026-10,Ost,Leuchten,13417.95,14288.4,155
+2026-10,Ost,Textilien,10645.28,11907.0,231
+2026-10,Ost,Küche,18617.55,20638.8,114
+2026-10,Ost,Deko,5984.05,7144.2,243
+2026-11,Nord,Möbel,47861.96,53802.0,115
+2026-11,Nord,Leuchten,21021.91,23058.0,256
+2026-11,Nord,Textilien,19136.55,19215.0,407
+2026-11,Nord,Küche,32696.86,33306.0,200
+2026-11,Nord,Deko,12391.11,11529.0,507
+2026-11,Süd,Möbel,75357.99,67252.5,175
+2026-11,Süd,Leuchten,31641.26,28822.5,369
+2026-11,Süd,Textilien,23715.65,24018.75,517
+2026-11,Süd,Küche,39776.43,41632.5,251
+2026-11,Süd,Deko,13275.02,14411.25,516
+2026-11,West,Möbel,60237.82,59182.2,146
+2026-11,West,Leuchten,26176.28,25363.8,305
+2026-11,West,Textilien,22344.21,21136.5,505
+2026-11,West,Küche,32735.91,36636.6,196
+2026-11,West,Deko,11980.02,12681.9,484
+2026-11,Ost,Möbel,35627.75,37661.4,84
+2026-11,Ost,Leuchten,15169.44,16140.6,175
+2026-11,Ost,Textilien,12424.3,13450.5,289
+2026-11,Ost,Küche,22306.29,23314.2,137
+2026-11,Ost,Deko,8126.19,8070.3,317`;
+
+const rows = CSV.trim().split("\n").slice(1).map(l => {
+  const [monat, region, produkt, umsatz, plan, menge] = l.split(",");
+  return { monat, region, produkt, umsatz: +umsatz, plan: +plan, menge: +menge };
+});
+const MONTHS = [...new Set(rows.map(r => r.monat))].sort();
+const REGIONS = ["Nord", "Süd", "West", "Ost"];
+const PRODS = ["Möbel", "Leuchten", "Textilien", "Küche", "Deko"];
+const MNAME = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+const mLabel = m => MNAME[+m.slice(5) - 1] + " " + m.slice(2, 4);
+const mLong = m => MNAME[+m.slice(5) - 1] + " " + m.slice(0, 4);
+const shiftYear = m => (+m.slice(0, 4) - 1) + m.slice(4);
+
+const nf0 = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 });
+const nf1 = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const eur = v => nf0.format(v) + " €";
+const eurK = v => nf0.format(v / 1000) + " T€";
+const eurM = v => Math.abs(v) >= 1e6 ? nf1.format(v / 1e6).replace(/,0$/, ",0") + " Mio. €" : eurK(v);
+const pct = v => (v >= 0 ? "+" : "−") + nf1.format(Math.abs(v)) + " %";
+const pctPlain = v => nf1.format(v) + " %";
+
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, x, y, s, cls, anchor = "start", extra = {}) {
+  const t = el("text", { x, y, class: cls, "text-anchor": anchor, ...extra }, parent);
+  t.textContent = s;
+  return t;
+}
+
+// ---------- Filters ----------
+function fillSelect(sel, items) {
+  [["", "Alle"], ...items.map(i => [i, i])].forEach(([v, l]) => {
+    const o = document.createElement("option"); o.value = v; o.textContent = l; sel.appendChild(o);
+  });
+}
+fillSelect($("fRegion"), REGIONS);
+fillSelect($("fProd"), PRODS);
+
+function periodMonths() {
+  const p = $("fPeriod").value;
+  if (p === "ytd26") return MONTHS.filter(m => m.startsWith("2026"));
+  if (p === "y25") return MONTHS.filter(m => m.startsWith("2025"));
+  if (p === "l12") return MONTHS.slice(-12);
+  return MONTHS.slice();
+}
+const sum = (arr, k) => arr.reduce((a, r) => a + r[k], 0);
+
+// ---------- Tooltip ----------
+const tip = $("tip");
+function showTip(evt, title, lines) {
+  tip.replaceChildren();
+  const t = document.createElement("div"); t.className = "t"; t.textContent = title; tip.appendChild(t);
+  for (const [key, label, value] of lines) {
+    const r = document.createElement("div"); r.className = "r";
+    const k = document.createElement("span"); k.className = "k";
+    if (key) {
+      const s = document.createElementNS(NS, "svg"); s.setAttribute("width", 12); s.setAttribute("height", 6);
+      const ln = el("line", { x1: 0, y1: 3, x2: 12, y2: 3, stroke: key.color, "stroke-width": 2.5 }, s);
+      if (key.dash) ln.setAttribute("stroke-dasharray", "3 2");
+      k.appendChild(s);
+    }
+    k.appendChild(document.createTextNode(label));
+    const b = document.createElement("b"); b.textContent = value;
+    r.append(k, b); tip.appendChild(r);
+  }
+  tip.style.display = "block";
+  let x, y;
+  if (evt.clientX !== undefined && evt.type !== "focus") { x = evt.clientX; y = evt.clientY; }
+  else { const bb = evt.target.getBoundingClientRect(); x = bb.left + bb.width / 2; y = bb.top; }
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let left = x + 14, top = y - h - 10;
+  if (left + w > window.innerWidth - 8) left = x - w - 14;
+  if (top < 8) top = y + 16;
+  tip.style.left = left + "px"; tip.style.top = top + "px";
+}
+const hideTip = () => { tip.style.display = "none"; };
+
+// ---------- KPIs ----------
+function renderKPIs(cur, prev, hasPrev) {
+  const u = sum(cur, "umsatz"), p = sum(cur, "plan"), q = sum(cur, "menge");
+  const uPrev = sum(prev, "umsatz"), qPrev = sum(prev, "menge");
+  const ach = u / p * 100;
+  const avg = u / q, avgPrev = qPrev ? uPrev / qPrev : 0;
+  const cards = [
+    { lbl: "Umsatz", val: eurM(u), d: hasPrev ? [(u / uPrev - 1) * 100, "zum Vorjahr"] : null },
+    { lbl: "Planerreichung", val: pctPlain(ach), d: [ach - 100, "zum Plan", true] },
+    { lbl: "Abweichung vom Plan", val: (u - p >= 0 ? "+" : "−") + eurK(Math.abs(u - p)), d: null, note: "Plan: " + eurM(p) },
+    { lbl: "Verkaufte Menge", val: nf0.format(q) + " Stk.", d: hasPrev ? [(q / qPrev - 1) * 100, "zum Vorjahr"] : null },
+    { lbl: "Ø Umsatz je Stück", val: nf0.format(avg) + " €", d: hasPrev ? [(avg / avgPrev - 1) * 100, "zum Vorjahr"] : null },
+  ];
+  const box = $("kpis"); box.replaceChildren();
+  for (const c of cards) {
+    const d = document.createElement("div"); d.className = "card kpi";
+    const l = document.createElement("div"); l.className = "lbl"; l.textContent = c.lbl;
+    const v = document.createElement("div"); v.className = "val"; v.textContent = c.val;
+    const dl = document.createElement("div"); dl.className = "delta";
+    if (c.d) {
+      const [val, label, isPts] = c.d;
+      const s = document.createElement("span"); s.className = val >= 0 ? "up" : "down";
+      s.textContent = (val >= 0 ? "▲ " : "▼ ") + (isPts ? (val >= 0 ? "+" : "−") + nf1.format(Math.abs(val)) + " Pp." : pct(val));
+      dl.append(s, document.createTextNode(" " + label));
+    } else {
+      dl.textContent = c.note || "kein Vorjahr im Datensatz";
+    }
+    d.append(l, v, dl); box.appendChild(d);
+  }
+}
+
+// ---------- Line chart ----------
+function niceMax(v) {
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  for (const m of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p;
+  return v;
+}
+function renderLine(months, data) {
+  const host = $("lineChart"); host.replaceChildren();
+  const W = Math.max(host.clientWidth, 320), H = 280;
+  const m = { t: 12, r: 48, b: 28, l: 44 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const byM = months.map(mo => {
+    const rs = data.filter(r => r.monat === mo);
+    return { mo, u: sum(rs, "umsatz"), p: sum(rs, "plan") };
+  });
+  const max = niceMax(Math.max(...byM.map(d => Math.max(d.u, d.p))) * 1.05);
+  const n = byM.length;
+  const x = i => m.l + (n === 1 ? iw / 2 : i * iw / (n - 1));
+  const y = v => m.t + ih - v / max * ih;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Liniendiagramm Umsatz Ist und Plan pro Monat" }, host);
+  for (let i = 0; i <= 4; i++) {
+    const v = max * i / 4, yy = y(v);
+    el("line", { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: i ? "var(--grid)" : "var(--axis)", "stroke-width": 1 }, svg);
+    txt(svg, m.l - 8, yy + 4, nf0.format(v / 1000), "tick", "end");
+  }
+  const step = Math.ceil(n / Math.max(2, Math.floor(iw / 58)));
+  byM.forEach((d, i) => { if (i % step === 0 || i === n - 1) txt(svg, x(i), H - 8, mLabel(d.mo), "tick", "middle"); });
+  const path = k => byM.map((d, i) => (i ? "L" : "M") + x(i).toFixed(1) + "," + y(d[k]).toFixed(1)).join("");
+  el("path", { d: path("p"), fill: "none", stroke: "var(--plan)", "stroke-width": 2, "stroke-dasharray": "5 4", "stroke-linejoin": "round" }, svg);
+  el("path", { d: path("u"), fill: "none", stroke: "var(--series-1)", "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+  // end labels
+  const last = byM[n - 1];
+  let yu = y(last.u), yp = y(last.p);
+  if (Math.abs(yu - yp) < 14) { if (yu < yp) { yu -= 7; yp += 7; } else { yu += 7; yp -= 7; } }
+  txt(svg, x(n - 1) + 8, yu + 4, "Ist", "lab");
+  txt(svg, x(n - 1) + 8, yp + 4, "Plan", "lab2");
+  // crosshair
+  const ch = el("line", { y1: m.t, y2: m.t + ih, stroke: "var(--axis)", "stroke-width": 1, visibility: "hidden" }, svg);
+  const dot = el("circle", { r: 4.5, fill: "var(--series-1)", stroke: "var(--surface-1)", "stroke-width": 2, visibility: "hidden" }, svg);
+  const overlay = el("rect", { x: m.l - 10, y: m.t, width: iw + 20, height: ih, fill: "transparent", tabindex: 0, "aria-label": "Monatswerte, Pfeiltasten zum Wechseln" }, svg);
+  let cur = n - 1;
+  const show = (i, evt) => {
+    cur = i; const d = byM[i];
+    ch.setAttribute("x1", x(i)); ch.setAttribute("x2", x(i)); ch.setAttribute("visibility", "visible");
+    dot.setAttribute("cx", x(i)); dot.setAttribute("cy", y(d.u)); dot.setAttribute("visibility", "visible");
+    showTip(evt, mLong(d.mo), [
+      [{ color: "var(--series-1)" }, "Ist", eur(d.u)],
+      [{ color: "var(--plan)", dash: true }, "Plan", eur(d.p)],
+      [null, "Abweichung", pct((d.u / d.p - 1) * 100)],
+    ]);
+  };
+  overlay.addEventListener("pointermove", e => {
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const lx = pt.matrixTransform(svg.getScreenCTM().inverse()).x;
+    const i = Math.max(0, Math.min(n - 1, Math.round((lx - m.l) / (iw / Math.max(1, n - 1)))));
+    show(i, e);
+  });
+  const hide = () => { ch.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); hideTip(); };
+  overlay.addEventListener("pointerleave", hide);
+  overlay.addEventListener("blur", hide);
+  overlay.addEventListener("focus", e => show(cur, { type: "focus", target: dot }));
+  overlay.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      show(Math.max(0, Math.min(n - 1, cur + (e.key === "ArrowRight" ? 1 : -1))), { type: "focus", target: dot });
+    }
+  });
+}
+
+// ---------- Horizontal bars with plan tick ----------
+function renderBars(hostId, cats, data, key) {
+  const host = $(hostId); host.replaceChildren();
+  const W = Math.max(host.clientWidth, 300);
+  const rowH = 38, m = { t: 4, r: 70, b: 22, l: 78 };
+  const H = m.t + m.b + rowH * cats.length;
+  const iw = W - m.l - m.r;
+  const agg = cats.map(c => {
+    const rs = data.filter(r => r[key] === c);
+    return { c, u: sum(rs, "umsatz"), p: sum(rs, "plan"), q: sum(rs, "menge") };
+  });
+  const max = niceMax(Math.max(...agg.map(a => Math.max(a.u, a.p))) * 1.02);
+  const x = v => m.l + v / max * iw;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Balkendiagramm Umsatz Ist und Plan" }, host);
+  for (let i = 0; i <= 4; i++) {
+    const v = max * i / 4;
+    el("line", { x1: x(v), x2: x(v), y1: m.t, y2: H - m.b, stroke: i ? "var(--grid)" : "var(--axis)" }, svg);
+    txt(svg, x(v), H - 6, eurK(v).replace(" T€", ""), "tick", "middle");
+  }
+  agg.forEach((a, i) => {
+    const y0 = m.t + i * rowH, bh = 18, by = y0 + (rowH - bh) / 2;
+    const g = el("g", {}, svg);
+    txt(g, m.l - 10, by + bh / 2 + 4, a.c, "lab", "end");
+    const w = Math.max(0, x(a.u) - m.l);
+    // bar anchored at baseline: square left, 4px rounded data end
+    const r = Math.min(4, w / 2);
+    el("path", { d: `M${m.l},${by} h${w - r} a${r},${r} 0 0 1 ${r},${r} v${bh - 2 * r} a${r},${r} 0 0 1 ${-r},${r} h${-(w - r)} Z`, fill: "var(--series-1)" }, g);
+    const px = x(a.p);
+    el("line", { x1: px, x2: px, y1: by - 5, y2: by + bh + 5, stroke: "var(--text-primary)", "stroke-width": 2, "stroke-linecap": "round" }, g);
+    const ach = a.u / a.p * 100 - 100;
+    const lt = txt(g, W - m.r + 66, by + bh / 2 + 4, pct(ach), "lab2", "end");
+    lt.setAttribute("style", `fill: var(${ach >= 0 ? "--good" : "--bad"}); font-weight: 600`);
+    const hit = el("rect", { x: 0, y: y0, width: W, height: rowH, class: "hit", tabindex: 0, "aria-label": `${a.c}: Ist ${eur(a.u)}, Plan ${eur(a.p)}` }, g);
+    g.insertBefore(hit, g.firstChild);
+    const h = e => showTip(e, a.c, [
+      [{ color: "var(--series-1)" }, "Ist", eur(a.u)],
+      [{ color: "var(--text-primary)" }, "Plan", eur(a.p)],
+      [null, "Abweichung", pct(ach)],
+      [null, "Menge", nf0.format(a.q) + " Stk."],
+    ]);
+    hit.addEventListener("pointermove", h); hit.addEventListener("focus", h);
+    hit.addEventListener("pointerleave", hideTip); hit.addEventListener("blur", hideTip);
+  });
+}
+
+// ---------- Heatmap (diverging) ----------
+function mix(a, b, t) {
+  const pa = a.match(/\w\w/g).map(h => parseInt(h, 16)), pb = b.match(/\w\w/g).map(h => parseInt(h, 16));
+  return "#" + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, "0")).join("");
+}
+function cssVar(n) { return getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(n).trim(); }
+function renderHeat(data) {
+  const host = $("heat"); host.replaceChildren();
+  const W = Math.max(host.clientWidth, 320);
+  const m = { t: 26, r: 4, b: 30, l: 60 };
+  const cw = (W - m.l - m.r) / PRODS.length, chH = 40;
+  const H = m.t + m.b + chH * REGIONS.length;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Heatmap Planabweichung nach Region und Produktgruppe" }, host);
+  const neg = cssVar("--div-neg"), pos = cssVar("--div-pos"), mid = cssVar("--div-mid");
+  const LIM = 8; // ±8 % = volle Farbe
+  const dark = mid === "#383838";
+  PRODS.forEach((p, j) => txt(svg, m.l + j * cw + cw / 2, 16, p, "lab2", "middle"));
+  REGIONS.forEach((rg, i) => {
+    txt(svg, m.l - 10, m.t + i * chH + chH / 2 + 4, rg, "lab", "end");
+    PRODS.forEach((p, j) => {
+      const rs = data.filter(r => r.region === rg && r.produkt === p);
+      const u = sum(rs, "umsatz"), pl = sum(rs, "plan"), dv = (u / pl - 1) * 100;
+      const t = Math.min(1, Math.abs(dv) / LIM);
+      const fill = Math.abs(dv) < 1 ? mid : mix(mid, dv > 0 ? pos : neg, 0.25 + 0.75 * t);
+      const g = el("g", { class: "cell", tabindex: 0, "aria-label": `${rg}, ${p}: ${pct(dv)} zum Plan` }, svg);
+      el("rect", { class: "c", x: m.l + j * cw + 1, y: m.t + i * chH + 1, width: cw - 2, height: chH - 2, rx: 4, fill }, g);
+      const strong = t > 0.55;
+      const label = txt(g, m.l + j * cw + cw / 2, m.t + i * chH + chH / 2 + 4, pct(dv), "lab", "middle");
+      label.setAttribute("style", `fill: ${strong ? "#ffffff" : (dark ? "#efefef" : "#191919")}; font-variant-numeric: tabular-nums; font-weight: 600`);
+      const h = e => showTip(e, `${rg} · ${p}`, [[null, "Ist", eur(u)], [null, "Plan", eur(pl)], [null, "Abweichung", pct(dv)]]);
+      g.addEventListener("pointermove", h); g.addEventListener("focus", h);
+      g.addEventListener("pointerleave", hideTip); g.addEventListener("blur", hideTip);
+    });
+  });
+  // scale legend
+  const ly = H - 14, lw = Math.min(260, W - m.l), lx = m.l;
+  const steps = 9;
+  for (let k = 0; k < steps; k++) {
+    const v = -LIM + 2 * LIM * k / (steps - 1);
+    const t = Math.min(1, Math.abs(v) / LIM);
+    const f = Math.abs(v) < 1 ? mid : mix(mid, v > 0 ? pos : neg, 0.25 + 0.75 * t);
+    el("rect", { x: lx + 34 + k * (lw - 68) / steps, y: ly - 8, width: (lw - 68) / steps - 2, height: 10, rx: 2, fill: f }, svg);
+  }
+  txt(svg, lx + 30, ly + 1, "−8 %", "tick", "end");
+  txt(svg, lx + lw - 30, ly + 1, "+8 %", "tick", "start");
+}
+
+// ---------- Table ----------
+let sortKey = "u", sortDir = -1;
+function renderTable(data) {
+  const tbl = $("tbl"); tbl.replaceChildren();
+  const cols = [["region", "Region"], ["produkt", "Produktgruppe"], ["u", "Ist (€)"], ["p", "Plan (€)"], ["d", "Abw. (€)"], ["dp", "Abw. (%)"], ["q", "Menge"], ["avg", "Ø €/Stk."]];
+  const agg = [];
+  for (const rg of REGIONS) for (const p of PRODS) {
+    const rs = data.filter(r => r.region === rg && r.produkt === p);
+    if (!rs.length) continue;
+    const u = sum(rs, "umsatz"), pl = sum(rs, "plan"), q = sum(rs, "menge");
+    agg.push({ region: rg, produkt: p, u, p: pl, d: u - pl, dp: (u / pl - 1) * 100, q, avg: u / q });
+  }
+  agg.sort((a, b) => (typeof a[sortKey] === "string" ? a[sortKey].localeCompare(b[sortKey]) : a[sortKey] - b[sortKey]) * sortDir);
+  const thead = document.createElement("thead"), tr = document.createElement("tr");
+  cols.forEach(([k, l]) => {
+    const th = document.createElement("th"); th.textContent = l; th.tabIndex = 0;
+    if (k === sortKey) th.setAttribute("aria-sort", sortDir > 0 ? "ascending" : "descending");
+    const go = () => { if (sortKey === k) sortDir *= -1; else { sortKey = k; sortDir = typeof agg[0]?.[k] === "string" ? 1 : -1; } renderTable(data); };
+    th.addEventListener("click", go);
+    th.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    tr.appendChild(th);
+  });
+  thead.appendChild(tr); tbl.appendChild(thead);
+  const tb = document.createElement("tbody");
+  const fmt = (k, v) => k === "dp" ? pct(v) : k === "d" ? (v >= 0 ? "+" : "−") + nf0.format(Math.abs(v)) : typeof v === "number" ? nf0.format(v) : v;
+  for (const a of agg) {
+    const r = document.createElement("tr");
+    cols.forEach(([k]) => {
+      const td = document.createElement("td"); td.textContent = fmt(k, a[k]);
+      if (k === "d" || k === "dp") td.className = a.d >= 0 ? "up" : "down";
+      r.appendChild(td);
+    });
+    tb.appendChild(r);
+  }
+  tbl.appendChild(tb);
+  const U = sum(agg, "u"), P = sum(agg, "p"), Q = sum(agg, "q");
+  const tf = document.createElement("tfoot"), fr = document.createElement("tr");
+  ["Summe", "", nf0.format(U), nf0.format(P), fmt("d", U - P), pct((U / P - 1) * 100), nf0.format(Q), nf0.format(U / Q)].forEach(v => {
+    const td = document.createElement("td"); td.textContent = v; fr.appendChild(td);
+  });
+  tf.appendChild(fr); tbl.appendChild(tf);
+}
+
+// ---------- Orchestration ----------
+function render() {
+  const months = periodMonths();
+  const rg = $("fRegion").value, pd = $("fProd").value;
+  const pass = r => (!rg || r.region === rg) && (!pd || r.produkt === pd);
+  const inPeriod = rows.filter(r => months.includes(r.monat));
+  const cur = inPeriod.filter(pass);
+  const prevMonths = months.map(shiftYear);
+  const hasPrev = prevMonths.every(m => MONTHS.includes(m));
+  const prev = hasPrev ? rows.filter(r => prevMonths.includes(r.monat) && pass(r)) : [];
+  const scope = [rg || "alle Regionen", pd || "alle Produktgruppen"].join(" · ");
+  $("subtitle").textContent = `${mLong(months[0])} – ${mLong(months[months.length - 1])} · ${scope} · Beispieldaten`;
+  renderKPIs(cur, prev, hasPrev);
+  renderLine(months, cur);
+  renderBars("regionChart", rg ? [rg] : REGIONS, inPeriod.filter(r => !pd || r.produkt === pd), "region");
+  renderBars("prodChart", pd ? [pd] : PRODS, inPeriod.filter(r => !rg || r.region === rg), "produkt");
+  renderHeat(inPeriod);
+  renderTable(cur);
+}
+["fPeriod", "fRegion", "fProd"].forEach(id => $(id).addEventListener("change", render));
+$("themeBtn").addEventListener("click", () => {
+  const root = document.documentElement;
+  const isDark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = isDark ? "light" : "dark";
+  render();
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 120); });
+render();
+</script>
+</body>
+</html>
