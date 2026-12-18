@@ -11,6 +11,10 @@ The two to four most important numbers at the top of the page. Never more than f
 Always: the label (above) and the value. Then, in this order:
 1. comparison with the previous year
 
+## Chart under the value
+
+No chart under the value.
+
 Use exactly these parts on every tile, because tiles must read the same way. Leave a part out only where the data for it does not exist (e.g. no plan for units), never invent it.
 
 ## Pattern (placeholder data)
